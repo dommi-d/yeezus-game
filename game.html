@@ -27,10 +27,10 @@ input[type=number]{font:inherit;width:6.5em;background:#150a1c;color:var(--ink);
  <div class="row"><label class="btn" for="file">UPLOAD SONG (mp3)</label><input type="file" id="file" accept="audio/*" hidden><span id="songst">no song loaded</span></div>
  <div class="row">DIFFICULTY <button data-d="easy">EASY</button><button data-d="normal">NORMAL</button><button data-d="hard">HARD</button></div>
  <div class="row">MODE <button data-m="checkpoint">CHECKPOINTS</button><button data-m="full">FULL RUN</button></div>
- <div class="row">UP <button id="kU">W</button> DOWN <button id="kD">S</button> <span class="dim">click, then press a key</span></div>
+ <div class="row">JUMP KEY <button id="kU">SPACE</button> <span class="dim">click, then press a key</span></div>
  <div class="row">choir sample from <input type="number" id="ss" step="0.1" min="30" max="150"> to <input type="number" id="se" step="0.1" min="30" max="154"> s</div>
  <button id="play" style="font-size:1.3em">PLAY</button>
- <div class="dim" style="text-align:left;max-width:54ch"><b style="color:var(--gold)">HOW TO PLAY</b><br>You fly forward on the beat on a fixed diagonal. <b>Press UP</b> to rise, <b>press DOWN</b> to fall. You keep going the way you last pressed.<br>Land on the <b>gems</b>: each is a small platform on a drum hit. Touch one and you ride it flat for a moment, then carry on in your last direction. Miss one and you crash. Landing gems adds colors to your trail. Touch: tap the top half = up, bottom half = down. Esc = pause.<br><b>Checkpoints</b> restarts you at the last section. <b>Full run</b> restarts the whole song.</div>
+ <div class="dim" style="text-align:left;max-width:54ch"><b style="color:var(--gold)">HOW TO PLAY</b><br>You fly forward on the beat and steer with one key. <b>Tap</b> to hop, <b>hold</b> to float, <b>let go</b> to dive.<br>Fly through the <b>gap between each pair of gems and shards</b>. Touch one and you crash. Every few gates you clear adds a color to your trail. Touch: tap the screen. Esc = pause.<br><b>Checkpoints</b> restarts you at the last section. <b>Full run</b> restarts the whole song.</div>
 </div>
 <div class="ov" id="pause"><h1>PAUSED</h1><div class="row"><button id="resume">RESUME</button><button id="quit">MENU</button></div></div>
 <div class="ov" id="res"><div id="card"><h2 style="color:#7a4a1a">LEVEL COMPLETE</h2><h1>ON SIGHT</h1><div id="stars"></div><div id="grade"></div><div id="stat" class="dim" style="color:#3a2410;margin:8px auto"></div><div class="row"><button id="again">AGAIN</button><button id="back">MENU</button></div></div></div>
@@ -45,15 +45,15 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 function hash(n){n=(n^61)^(n>>>16);n=Math.imul(n,9);n^=n>>>4;n=Math.imul(n,0x27d4eb2d);n^=n>>>15;return (n>>>0)/4294967296}
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // ---------- settings ----------
-let S={diff:'normal',mode:'checkpoint',kU:'KeyW',kD:'KeyS',ss:77.2,se:91.0};
-try{Object.assign(S,JSON.parse(localStorage.getItem('onsight2')||'{}'))}catch(e){}
-function save(){try{localStorage.setItem('onsight2',JSON.stringify(S))}catch(e){}}
+let S={diff:'normal',mode:'checkpoint',kU:'Space',ss:77.2,se:91.0};
+try{Object.assign(S,JSON.parse(localStorage.getItem('onsight3')||'{}'))}catch(e){}
+function save(){try{localStorage.setItem('onsight3',JSON.stringify(S))}catch(e){}}
 const kname=c=>c.replace('Key','').replace('Arrow','').replace('Digit','');
-function ui(){document.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('sel',b.dataset.d===S.diff));document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('sel',b.dataset.m===S.mode));$('kU').textContent=kname(S.kU);$('kD').textContent=kname(S.kD);$('ss').value=S.ss;$('se').value=S.se}
+function ui(){document.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('sel',b.dataset.d===S.diff));document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('sel',b.dataset.m===S.mode));$('kU').textContent=kname(S.kU);$('ss').value=S.ss;$('se').value=S.se}
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.diff=b.dataset.d;save();ui()});
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();ui()});
 let rebind=null;
-$('kU').onclick=()=>{rebind='kU';$('kU').textContent='...'};$('kD').onclick=()=>{rebind='kD';$('kD').textContent='...'};
+$('kU').onclick=()=>{rebind='kU';$('kU').textContent='...'};
 $('ss').onchange=()=>{S.ss=clamp(parseFloat($('ss').value)||77.2,30,150);if(S.se<S.ss+4)S.se=S.ss+4;save();ui()};
 $('se').onchange=()=>{S.se=clamp(parseFloat($('se').value)||91,S.ss+4,154);save();ui()};
 ui();
@@ -68,68 +68,67 @@ function hookAudio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAu
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;useBlob(f,f.name);idbPut(f)};
 idbGet().then(b=>{if(b)useBlob(b,'saved song')});
 // ---------- level generation ----------
-const V=190,VY=190,BND=200,cps=[15.55,19.57,75.1,119.5,130,151.2];let plats=[],rings=[],DUR=DATA.dur,SS=77.2,SE=91,landedN=0;
-const RAPID=148;
-const GAP0={easy:1.25,normal:.86,hard:.62},LEN0={easy:.27,normal:.19,hard:.13},TOL={easy:19,normal:15,hard:12};
+const V=190,BND=190,cps=[15.55,19.57,75.1,119.5,130,151.2];let gates=[],rings=[],DUR=DATA.dur,SS=77.2,SE=91;
+const RAPID=148,UPR={easy:105,normal:130,hard:150},DNR=260;
+const GAP0={easy:1.3,normal:.9,hard:.66},GAPH={easy:70,normal:58,hard:46};
 // sections: 0 intro,1 bips,2 groove,3 break,4 sample,5 beat returns,6 quiet,7 build,8 quiet,9 final
 function secOf(t){return t<15.55?0:t<19.57?1:t<75.1?2:t<SS?3:t<SE?4:t<119.5?5:t<130?6:t<144?7:t<151.2?8:9}
-const GAPM=[1,1.4,1,1,1,.85,1.5,.9,1.4,.9],LENM=[1,1.4,1,1,1,.9,1.4,1,1.3,1];
+const GAPM=[1,1.4,1,1,1,.85,1.5,.9,1.4,.9],HM=[1.25,1.2,1,1,1,.92,1.18,1,1.15,.95];
 function build(){
- SS=S.ss;SE=S.se;plats=[];rings=[];const R=rng(5),VYr=VY;
+ SS=S.ss;SE=S.se;gates=[];rings=[];const R=rng(5);
  const times=[];let last=-9;
- const nHit=DATA.hits;
- for(const h of nHit){const t=h[0];if(t<19.4||t>RAPID-.2)continue;if(t>SS-2.6&&t<SE+1.2)continue;const gap=GAP0[S.diff]*GAPM[secOf(t)];if(t-last>=gap){times.push(t);last=t}}
- // rapid distorted ending: a fixed beat grid, aligned to the final drop
- const step=60/DATA.bpm/2,every={easy:3,normal:2,hard:1}[S.diff];
+ for(const h of DATA.hits){const t=h[0];if(t<19.8||t>RAPID-.2)continue;if(t>SS-2.4&&t<SE+1.4)continue;const gap=GAP0[S.diff]*GAPM[secOf(t)];if(t-last>=gap){times.push(t);last=t}}
+ const step=60/DATA.bpm/2,every={easy:3,normal:2,hard:2}[S.diff];
  let k0=Math.ceil((RAPID-151.22)/step);for(let k=k0;;k++){const t=151.22+k*step;if(t>DUR-.8)break;if(((k-k0)%every)===0)times.push(t)}
  times.sort((a,b)=>a-b);
- let y=0,prevEnd=19.4,n=0;
+ let y=0,prev=19.0,dir=1,n=0;
  for(const t of times){
-  const rapid=t>=RAPID,sec=secOf(t);
-  const len=rapid?.05:Math.max(.06,LEN0[S.diff]*LENM[sec])*(n<3?2.2:1);
-  const dtw=Math.max(.05,t-prevEnd);const reach=VYr*dtw;
-  let m=R()<.38?(R()<.5?-1:1):(R()*2-1);
-  let ny=y+m*reach*(rapid?.9:1);if(ny>BND||ny<-BND){m=-m;ny=y+m*reach}
-  ny=clamp(ny,-BND,BND);
-  if(n===0)ny=0;
-  plats.push({t,len,y:ny,tol:rapid?TOL[S.diff]-1:TOL[S.diff],landed:false,done:false});y=ny;prevEnd=t+len;n++}
+  const rapid=t>=RAPID,sec=secOf(t),dt=Math.max(.2,t-prev);
+  const maxUp=UPR[S.diff]*dt*(rapid?.6:1),maxDn=DNR*dt*(rapid?.6:1);
+  // always swing to the other side of the last gate by a good amount so gates never sit in a row at one height
+  dir=(y>BND*.55)?-1:(y<-BND*.55)?1:-dir;if(R()<.18)dir=-dir;
+  const reach=dir<0?maxUp:maxDn;const mag=reach*(.55+R()*.45);
+  let ny=y+dir*(rapid?Math.min(mag,70):mag);
+  if(ny>BND||ny<-BND){dir=-dir;ny=y+dir*(rapid?Math.min(mag,70):Math.min(mag,dir<0?maxUp:maxDn))}
+  ny=clamp(ny,-BND,BND);if(n<2)ny=n?-60:0;
+  gates.push({t,y:ny,gap:GAPH[S.diff]*HM[sec]*(rapid?.9:1)*(n<3?1.25:1),ok:false,hit:false});y=ny;prev=t;n++}
  for(let t=SS+1.2,i=0;t<SE-.6;t+=.95,i++)rings.push({t,y:Math.sin(i*.62)*105,ok:false});
 }
 // ---------- input ----------
-let dirv=0;const kd={U:false,D:false};
+let held=false,pressed=false;
+function setKey(v){if(v&&!held)pressed=true;held=v}
 addEventListener('keydown',e=>{
  if(rebind){e.preventDefault();if(e.code!=='Escape'){S[rebind]=e.code;save()}rebind=null;ui();return}
- if(e.code===S.kU){dirv=-1;kd.U=true;e.preventDefault()}else if(e.code===S.kD){dirv=1;kd.D=true;e.preventDefault()}
+ if(e.code===S.kU){setKey(true);e.preventDefault()}
  else if(e.code==='Escape'||e.code==='KeyP'){if(mode==='play')pauseGame();else if(mode==='pause')resume()}});
-addEventListener('keyup',e=>{if(e.code===S.kU)kd.U=false;else if(e.code===S.kD)kd.D=false});
-cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;const r=cv.getBoundingClientRect();const y=(e.clientY-r.top)/r.height;dirv=y<.5?-1:1;kd.U=y<.5;kd.D=y>=.5});
-addEventListener('pointerup',()=>{kd.U=kd.D=false});
+addEventListener('keyup',e=>{if(e.code===S.kU)setKey(false)});
+cv.addEventListener('pointerdown',e=>{if(mode==='play')setKey(true)});addEventListener('pointerup',()=>setKey(false));
 // ---------- game state ----------
-let mode='menu',T=0,py=0,pvy=0,camY=0,hist=[],score=0,deaths=0,flash=0,flashSeed=1,shake=0,inv=0,dead=0,deadAt=0,lastNow=0,nextDrop=0,parts=[],pops=[],bolt=null,sf=0,msgs=[],carried=null,combo=0;
+let mode='menu',T=0,py=0,pvy=0,camY=0,hist=[],score=0,deaths=0,flash=0,flashSeed=1,shake=0,inv=0,dead=0,deadAt=0,lastNow=0,nextDrop=0,parts=[],pops=[],bolt=null,sf=0,msgs=[];
 const COL_RED=['#ff3a2a','#ff7a50','#ffb090','#ff5a3a','#ffd0b0','#d02a1a','#ff9a70','#fff0e0','#ff8a60','#ffc0a0','#e04030','#ffe0d0','#ff6a50','#ffa080','#ff4a30','#fff'];
 const COL_ALL=['#ff3a2a','#ffaa3c','#fff4c8','#6ee6ff','#ff5cd6','#be9eff','#ff7850','#ffffff','#78ffc8','#ffe060','#5aa0ff','#ff90b0','#a0ff60','#c0f0ff','#ffb0ff','#fff0a0'];
-const landedCount=()=>{let c=0;for(const p of plats)if(p.landed)c++;return c};
-const nColors=()=>Math.min(16,2+Math.floor(landedCount()/10));
+const passedCount=()=>{let c=0;for(const g of gates)if(g.ok)c++;return c};
+const nColors=()=>Math.min(16,2+Math.floor(passedCount()/9));
 function start(){
  if(!songReady){$('songst').textContent='upload the On Sight mp3 first';return}
- build();hookAudio();audio.currentTime=0;T=0;py=0;pvy=0;camY=0;hist=[];score=0;deaths=0;flash=0;inv=0;dead=0;parts=[];pops=[];msgs=[];bolt=null;dirv=0;sf=0;carried=null;combo=0;window.__seenG=0;
+ build();hookAudio();audio.currentTime=0;T=0;py=0;pvy=0;camY=0;hist=[];score=0;deaths=0;flash=0;inv=0;dead=0;parts=[];pops=[];msgs=[];bolt=null;held=false;pressed=false;sf=0;
  nextDrop=0;mode='play';['menu','pause','res'].forEach(i=>$(i).classList.remove('on'));
  audio.play().catch(()=>{});lastNow=performance.now()}
 function pauseGame(){mode='pause';audio.pause();$('pause').classList.add('on')}
 function resume(){$('pause').classList.remove('on');mode='play';audio.play().catch(()=>{});lastNow=performance.now()}
 function toMenu(){audio.pause();mode='menu';['pause','res'].forEach(i=>$(i).classList.remove('on'));$('menu').classList.add('on')}
 $('play').onclick=start;$('resume').onclick=resume;$('quit').onclick=toMenu;$('again').onclick=start;$('back').onclick=toMenu;
-function finish(){mode='res';audio.pause();const tc=plats.length,lc=landedCount(),pct=tc?lc/tc:1,full=S.mode==='full';
+function finish(){mode='res';audio.pause();const tc=gates.length,pc=passedCount(),pct=tc?pc/tc:1,full=S.mode==='full';
  const grade=full?(pct>.97?'S':pct>.9?'A':'B'):(deaths<3?'A':deaths<8?'B':deaths<16?'C':'D');
  const stars=(full?1:0)+(deaths<8?1:0)+(deaths<3?1:0);
  $('stars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);$('grade').textContent=grade;
- $('stat').innerHTML=(full?'FULL RUN':'CHECKPOINT MODE')+' &middot; '+S.diff+'<br>score '+String(score).padStart(7,'0')+'<br>gems landed '+lc+' / '+tc+' &middot; '+(full?'attempts '+(deaths+1):'crashes '+deaths);$('res').classList.add('on')}
-function die(){if(mode!=='play'||dead>0||inv>0)return;dead=1;deadAt=T;deaths++;combo=0;carried=null;audio.pause();shake=10;flash=.6;
+ $('stat').innerHTML=(full?'FULL RUN':'CHECKPOINT MODE')+' &middot; '+S.diff+'<br>score '+String(score).padStart(7,'0')+'<br>gates cleared '+pc+' / '+tc+' &middot; '+(full?'attempts '+(deaths+1):'crashes '+deaths);$('res').classList.add('on')}
+function die(){if(mode!=='play'||dead>0||inv>0)return;dead=1;deadAt=T;deaths++;audio.pause();shake=10;flash=.6;
  const sy=135+(py-camY);for(let i=0;i<46;i++){const a=Math.random()*6.28,s=40+Math.random()*180;parts.push({x:130,y:sy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.9,c:COL_ALL[i%COL_ALL.length]})}}
 function rewind(){
  let c=0;if(S.mode==='checkpoint'){for(const p of cps.concat([SE]))if(p<=deadAt-.4)c=p;}
- T=c;audio.currentTime=T;const nx=plats.find(p=>p.t>=T+.9);py=c===0||!nx?0:nx.y;pvy=0;camY=py;hist=[];dirv=0;carried=null;
- plats.forEach(p=>{if(p.t>=T-.1){p.landed=false;p.done=false}});rings.forEach(r=>{if(r.t>=T)r.ok=false});
+ T=c;audio.currentTime=T;const nx=gates.find(g=>g.t>=T+.9);py=c===0||!nx?0:nx.y;pvy=0;camY=py;hist=[];held=false;pressed=false;
+ gates.forEach(g=>{if(g.t>=T-.1){g.ok=false;g.hit=false}});rings.forEach(r=>{if(r.t>=T)r.ok=false});
  nextDrop=0;while(nextDrop<DATA.drops.length&&DATA.drops[nextDrop]<T)nextDrop++;
  dead=0;inv=1.6;parts=[];audio.play().catch(()=>{});lastNow=performance.now()}
 // ---------- update ----------
@@ -137,17 +136,17 @@ function update(dt){
  if(dead>0){dead-=dt;if(dead<=.15&&dead>0)dead=0,rewind();return}
  T=audio.currentTime;
  const inSample=T>=SS&&T<SE;
- if(carried){py=carried.y;pvy=0;if(T>=carried.t+carried.len){carried=null}}
- else{const target=dirv*VY;if(inSample)pvy+=(target-pvy)*Math.min(1,dt/.2);else pvy=target;py+=pvy*dt;if(py<-250){py=-250;pvy=0}if(py>250){py=250;pvy=0}}
+ // hop / float / dive
+ if(pressed){pvy=-195;pops.push({x:130,y:135+(py-camY),r:2,l:.3});pressed=false}
+ if(held)pvy=Math.min(pvy+170*dt,46);else pvy=Math.min(pvy+760*dt,340);
+ py+=pvy*dt;if(py<-250){py=-250;pvy=Math.max(pvy,0)}if(py>250){py=250;pvy=0}
  camY+=(py*.85-camY)*Math.min(1,dt*3.2);
  hist.push({t:T,y:py});while(hist.length>1&&hist[0].t<T-1.1)hist.shift();
  if(inv>0)inv-=dt;
  sf=clamp((T-SS)/1.3,0,1);if(T>=SE)sf=0;
- // gems: land or crash
- for(const p of plats){
-  if(p.t-.04>T)break;if(p.done)continue;
-  if(!p.landed&&T>=p.t-.03&&T<=p.t+p.len+.03&&Math.abs(py-p.y)<=p.tol){p.landed=true;carried=p;py=p.y;combo++;score+=100+Math.min(combo,30)*10;flash=Math.max(flash,.12);pops.push({x:130,y:135+(p.y-camY),r:5,l:.45});for(let i=0;i<8;i++){const a=Math.random()*6.28,s=30+Math.random()*90;parts.push({x:130,y:135+(p.y-camY),vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.4,c:COL_ALL[i%COL_ALL.length]})}}
-  if(T>p.t+p.len+.03){p.done=true;if(!p.landed){if(inv>0){p.landed=true}else{die();return}}}}
+ for(const g of gates){const d2=g.t-T;if(d2>.3)break;if(g.ok||g.hit)continue;
+  if(Math.abs(d2)<.05&&Math.abs(py-g.y)>g.gap-5&&inv<=0){g.hit=true;die();return}
+  if(d2<-.05){g.ok=true;score+=100;pops.push({x:130,y:135+(g.y-camY),r:4,l:.4})}}
  for(const r of rings){const dx=(r.t-T)*V;if(dx>30)break;if(r.ok||dx<-30)continue;if(Math.abs(dx)<6){r.ok=true;if(Math.abs(py-r.y)<44){score+=150;pops.push({x:130,y:135+(r.y-camY),r:6,l:.5})}}}
  score+=Math.round(dt*20);
  while(nextDrop<DATA.drops.length&&DATA.drops[nextDrop]<=T){const dd=DATA.drops[nextDrop++];if(T-dd<1){flash=.9;flashSeed=(dd*100)|0;bolt=1;shake=6}}
@@ -235,13 +234,19 @@ function drawPlayer(T,cam){
  cx.font='bold 9px monospace';for(const m of msgs){cx.fillStyle='rgba(255,255,255,'+clamp(m.l*2,0,1)+')';cx.fillText(m.txt,m.x,m.y)}}
 // gems: small platforms whose color is taken from the sky behind them
 function gemCol(T,sy){if(T<T_DROP+1)return['#ff5a44','#ffd8c8'];const f=clamp(1-(sy/H)*.78-.12,0,.99)*(PALR.length-1);const i=f|0,t=f-i,a=PALR[i],b=PALR[Math.min(i+1,PALR.length-1)];const c=[0,1,2].map(k=>lerp(a[k],b[k],t));const lt=c.map(v=>Math.min(255,v*.55+150)),hi=c.map(v=>Math.min(255,v*.25+215));return['rgb('+lt.map(v=>v|0)+')','rgb('+hi.map(v=>v|0)+')']}
-function drawGems(T,cam){
- for(const p of plats){const sx=130+(p.t-T)*V;const w=Math.max(16,p.len*V);if(sx>W+30||sx+w<-30)continue;const y=135+(p.y-cam);
-  const [c1,c2]=gemCol(T,y);const act=p.landed;const x0=sx,x1=sx+w,h=5.5;
-  const gr=cx.createRadialGradient((x0+x1)/2,y,0,(x0+x1)/2,y,w*.6+12);gr.addColorStop(0,c1);gr.addColorStop(1,'rgba(0,0,0,0)');cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=act?.8:.45;cx.fillStyle=gr;cx.fillRect(x0-14,y-18,w+28,36);cx.restore();
-  cx.fillStyle=c1;cx.beginPath();cx.moveTo(x0-4,y);cx.lineTo(x0+w*.18,y-h);cx.lineTo(x1-w*.18,y-h);cx.lineTo(x1+4,y);cx.lineTo(x1-w*.18,y+h);cx.lineTo(x0+w*.18,y+h);cx.closePath();cx.fill();
-  cx.fillStyle=c2;cx.beginPath();cx.moveTo(x0-4,y);cx.lineTo(x0+w*.18,y-h);cx.lineTo(x1-w*.18,y-h);cx.lineTo(x1+4,y);cx.closePath();cx.fill();
-  cx.strokeStyle='#fff';cx.globalAlpha=.9;cx.lineWidth=1;cx.beginPath();cx.moveTo(x0-4,y);cx.lineTo(x0+w*.18,y-h);cx.lineTo(x1-w*.18,y-h);cx.lineTo(x1+4,y);cx.stroke();cx.globalAlpha=1}}
+function gem(x,y,r,c1,c2){cx.fillStyle=c1;cx.beginPath();cx.moveTo(x,y-r);cx.lineTo(x+r*.8,y);cx.lineTo(x,y+r);cx.lineTo(x-r*.8,y);cx.closePath();cx.fill();cx.fillStyle=c2;cx.beginPath();cx.moveTo(x,y-r);cx.lineTo(x+r*.8,y);cx.lineTo(x,y);cx.closePath();cx.fill();cx.strokeStyle='#fff';cx.lineWidth=1;cx.globalAlpha=.9;cx.beginPath();cx.moveTo(x-r*.8,y);cx.lineTo(x,y-r);cx.lineTo(x+r*.8,y);cx.stroke();cx.globalAlpha=1}
+function drawGates(T,cam){
+ for(const p of gates){const sx=130+(p.t-T)*V;if(sx<-24||sx>W+24)continue;const y=135+(p.y-cam),top=y-p.gap,bot=y+p.gap;
+  const [c1,c2]=gemCol(T,y);const dim=p.ok?.55:1;cx.save();cx.globalAlpha=dim;
+  // glow halo around the gap
+  const gr=cx.createRadialGradient(sx,y,p.gap*.2,sx,y,p.gap*1.5+16);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.7,c1.replace('rgb','rgba').replace(')',',.18)'));gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fillRect(sx-50,y-p.gap-40,100,p.gap*2+80);
+  for(const sg of [-1,1]){const tip=sg<0?top:bot,far=sg<0?-60:H+60;
+   cx.fillStyle='#0a0516';cx.beginPath();cx.moveTo(sx-10,tip);cx.lineTo(sx-4,tip+sg*70);cx.lineTo(sx-3,far);cx.lineTo(sx+3,far);cx.lineTo(sx+4,tip+sg*70);cx.lineTo(sx+10,tip);cx.closePath();cx.fill();
+   cx.strokeStyle=c1;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(sx-10,tip);cx.lineTo(sx-4,tip+sg*70);cx.lineTo(sx-3,far);cx.moveTo(sx+10,tip);cx.lineTo(sx+4,tip+sg*70);cx.lineTo(sx+3,far);cx.stroke();
+   cx.fillStyle=c1;cx.globalAlpha=dim*.35;cx.fillRect(sx-12,tip-(sg<0?2:0),24,3);cx.globalAlpha=dim;
+   gem(sx,tip+sg*4,9,c1,c2)}
+  cx.restore()}}
+
 function drawScopeWave(T){
  if(!an||T>T_DROP+4)return;const a=T<T_BIP?1:clamp(1-(T-T_BIP)/(T_DROP+4-T_BIP),.15,1);
  cx.save();cx.globalCompositeOperation='lighter';cx.strokeStyle='rgba(255,70,50,'+(.9*a)+')';cx.shadowColor='#ff2a1a';cx.shadowBlur=6;cx.lineWidth=T<4?1:2;
@@ -251,10 +256,10 @@ function drawScopeWave(T){
  if(T<T_BIP+1){cx.strokeStyle='rgba(120,10,8,.45)';cx.lineWidth=1;for(let x=0;x<W;x+=40){cx.beginPath();cx.moveTo(x+.5,0);cx.lineTo(x+.5,H);cx.stroke()}for(let y=0;y<H;y+=30){cx.beginPath();cx.moveTo(0,y+.5);cx.lineTo(W,y+.5);cx.stroke()}}}
 function hints(T){
  let msg=null;
- if(T>=1&&T<9)msg='PRESS '+kname(S.kU).toUpperCase()+' to go UP, '+kname(S.kD).toUpperCase()+' to go DOWN - you keep going until you press the other';
- else if(T>=9&&T<17)msg='practice: switch direction in rhythm to make zig-zags';
- else if(T>=17&&T<27)msg='land on the GEMS - line up with each one to ride it';
- else if(T>=27&&T<33)msg='miss a gem and you crash - each landing adds colors';
+ if(T>=1&&T<9)msg='TAP '+kname(S.kU).toUpperCase()+' to hop - HOLD to float - let go to dive';
+ else if(T>=9&&T<17)msg='practice: tap to climb, let go to drop';
+ else if(T>=17&&T<28)msg='fly through the GAP between the gems';
+ else if(T>=28&&T<34)msg='clear gates to add colors to your trail';
  if(!msg)return;cx.font='bold 9px monospace';const w=cx.measureText(msg).width+14;cx.fillStyle='rgba(0,0,0,.7)';cx.fillRect(W/2-w/2,H-42,w,15);cx.strokeStyle=T<T_DROP+1?'#ff6a50':'#ffe0a0';cx.strokeRect(W/2-w/2+.5,H-41.5,w-1,14);cx.fillStyle='#fff';cx.textAlign='center';cx.fillText(msg,W/2,H-31);cx.textAlign='left'}
 function hud(T){
  const ac=T<T_DROP+1?'#ff6a50':'#ffe0a0';cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(0,0,W,4);cx.fillStyle=ac;cx.fillRect(0,0,W*T/DUR,3);cx.fillStyle='#fff';for(const c of cps){if(c>0)cx.fillRect(W*c/DUR,0,1,5)}
@@ -262,19 +267,19 @@ function hud(T){
  cx.textAlign='left';cx.fillStyle=ac;cx.globalAlpha=.8;cx.fillText(S.diff.toUpperCase()+(S.mode==='full'?' FULL':''),6,16);cx.globalAlpha=1;
  // compact A/B indicator
  const box=(x,l,k,on)=>{cx.fillStyle=on?ac:'rgba(0,0,0,.55)';cx.fillRect(x,H-20,52,15);cx.strokeStyle=ac;cx.lineWidth=1;cx.strokeRect(x+.5,H-19.5,51,14);cx.fillStyle=on?'#000':ac;cx.font='bold 9px monospace';cx.fillText(l+' '+k,x+4,H-9)};
- box(6,'\u25B2',kname(S.kU).toUpperCase().slice(0,5),dirv<0);box(64,'\u25BC',kname(S.kD).toUpperCase().slice(0,5),dirv>0);cx.fillStyle=ac;cx.fillText('\u25C6 '+landedCount()+'/'+plats.length,126,H-9);if(S.mode==='full')cx.fillText('ATTEMPT '+(deaths+1),190,H-9);
+ box(6,'A',kname(S.kU).toUpperCase().slice(0,6),held);cx.fillStyle=ac;cx.fillText('\u25C6 '+passedCount()+'/'+gates.length,70,H-9);if(S.mode==='full')cx.fillText('ATTEMPT '+(deaths+1),130,H-9);
  if(inv>0){cx.fillStyle=ac;cx.globalAlpha=.7;cx.fillText('CHECKPOINT',W/2-26,H-8);cx.globalAlpha=1}}
 function render(){
  const cam=camY;drawWorld(T,cam,false);post(T);
  cx.save();if(shake>0)cx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
- drawScopeWave(T);drawGems(T,cam);drawPlayer(T,cam);cx.restore();hud(T);hints(T);
+ drawScopeWave(T);drawGates(T,cam);drawPlayer(T,cam);cx.restore();hud(T);hints(T);
  // finale bloom
  if(sf>0){const a=sf*.12;cx.fillStyle='rgba(255,236,190,'+a+')';cx.fillRect(0,0,W,H)}}
 function idleRender(){const t=performance.now()/1000;cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.strokeStyle='#ff4a38';cx.shadowColor='#ff2a1a';cx.shadowBlur=6;cx.beginPath();for(let x=0;x<W;x++){const Y=135+Math.sin(x*.05+t*3)*Math.sin(x*.011+t)*40+(Math.random()-.5)*1.5;x?cx.lineTo(x,Y):cx.moveTo(x,Y)}cx.stroke();cx.shadowBlur=0}
 function loop(now){const dt=Math.min(.05,Math.max(0,(now-lastNow)/1000));lastNow=now;
  try{if(mode==='play'){update(dt);if(mode==='play'||mode==='res')render()}else if(mode==='pause'){}else if(mode==='res'){}else idleRender()}catch(e){console.error(e)}
  requestAnimationFrame(loop)}
-window.__game={get T(){return T},get mode(){return mode},get deaths(){return deaths},get score(){return score},seek(t){audio.currentTime=t},get py(){return py},get landed(){return landedCount()},get n(){return plats.length},set dir(v){dirv=v},get plats(){return plats}};
+window.__game={get T(){return T},get mode(){return mode},get deaths(){return deaths},get score(){return score},seek(t){audio.currentTime=t},get py(){return py},get pvy(){return pvy},get passed(){return passedCount()},get n(){return gates.length},get gates(){return gates},hold(v){setKey(v)}};
 lastNow=performance.now();requestAnimationFrame(loop);
 })();
 </script></body></html>
