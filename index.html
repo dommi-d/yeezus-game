@@ -30,13 +30,13 @@ input[type=number]{font:inherit;width:6.5em;background:#150a1c;color:var(--ink);
  <div class="row">UP <button id="kU">W</button> DOWN <button id="kD">S</button> <span class="dim">click, then press a key</span></div>
  <div class="row">choir sample from <input type="number" id="ss" step="0.1" min="30" max="150"> to <input type="number" id="se" step="0.1" min="30" max="154"> s</div>
  <button id="play" style="font-size:1.3em">PLAY</button>
- <div class="dim" style="text-align:left;max-width:54ch"><b style="color:var(--gold)">HOW TO PLAY</b><br>You fly forward on the beat and can only steer up or down at a steep angle. <b>Press UP</b> and you keep rising until you <b>press DOWN</b>, then you keep falling until you press UP. Switch direction on the beat to make zig-zags.<br>Stay inside the glowing walls. Touching one = crash. Grab the <b>crystals</b> near the corners for more colors in your trail. Touch: tap the top half of the screen = up, bottom half = down. Esc = pause.<br><b>Checkpoints</b> restarts you at the last section. <b>Full run</b> restarts the whole song.</div>
+ <div class="dim" style="text-align:left;max-width:54ch"><b style="color:var(--gold)">HOW TO PLAY</b><br>You fly forward on the beat on a fixed diagonal. <b>Press UP</b> to rise, <b>press DOWN</b> to fall. You keep going the way you last pressed.<br>Land on the <b>gems</b>: each is a small platform on a drum hit. Touch one and you ride it flat for a moment, then carry on in your last direction. Miss one and you crash. Landing gems adds colors to your trail. Touch: tap the top half = up, bottom half = down. Esc = pause.<br><b>Checkpoints</b> restarts you at the last section. <b>Full run</b> restarts the whole song.</div>
 </div>
 <div class="ov" id="pause"><h1>PAUSED</h1><div class="row"><button id="resume">RESUME</button><button id="quit">MENU</button></div></div>
 <div class="ov" id="res"><div id="card"><h2 style="color:#7a4a1a">LEVEL COMPLETE</h2><h1>ON SIGHT</h1><div id="stars"></div><div id="grade"></div><div id="stat" class="dim" style="color:#3a2410;margin:8px auto"></div><div class="row"><button id="again">AGAIN</button><button id="back">MENU</button></div></div></div>
 </div></div>
 <script>
-const DATA={"dur":156.489,"bpm":143.6,"checkpoints":[0.0,19.116,77.2,112.077,129.77],"drops":[19.57,34.54,47.71,60.29,69.28,82.4,91.02,101.85,115.44,135.48,151.22],"charts":{"easy":[0.13,5.45,15.55,16.1,16.65,17.2,17.71,18.3,18.85,19.41,19.92,20.5,21.05,21.61,22.3,22.98,23.81,24.35,24.91,25.45,26.01,26.56,27.13,27.66,28.22,28.76,29.32,29.87,30.42,30.97,31.53,32.07,32.62,33.17,33.72,34.24,34.82,35.35,35.93,36.61,38.13,39.24,40.34,41.43,42.12,42.81,43.36,43.95,44.46,45.3,45.83,46.42,46.95,47.58,48.42,49.15,49.74,50.57,51.34,51.96,52.78,53.52,54.58,55.22,55.76,56.34,57.22,57.73,58.55,59.42,60.16,60.7,61.6,62.36,62.91,63.47,64.29,64.99,65.66,66.22,66.76,67.31,67.87,68.69,69.39,70.07,70.62,71.17,72.28,72.96,73.79,74.47,75.3,75.89,76.43,76.98,78.71,84.99,85.66,86.72,90.97,91.55,92.11,92.65,93.48,94.03,94.55,95.27,95.81,96.36,97.05,97.56,98.16,98.7,99.26,99.77,100.35,100.91,101.85,102.57,103.11,103.97,105.05,105.59,106.14,106.68,107.22,107.78,108.4,109.16,109.72,110.56,111.09,111.64,112.18,112.88,113.98,115.05,115.77,116.87,117.97,119.08,119.6,120.28,120.88,121.66,122.48,123.08,123.86,124.69,125.29,126.06,126.88,127.48,128.26,128.96,129.77,130.46,131.16,131.86,132.42,133.07,133.75,134.45,135.27,135.96,136.67,137.2,137.77,138.29,138.87,139.41,139.95,140.5,141.08,141.6,142.6,143.47,144.09,144.77,145.48,146.29,146.98,147.69,148.49,149.17,149.87,150.69,151.38,152.07,152.62,153.19,153.72,154.29,154.82,155.51],"normal":[0.13,1.27,3.21,3.87,5.45,6.76,7.55,9.39,15.55,15.96,16.38,16.65,17.06,17.48,17.89,18.16,18.58,18.98,19.27,19.68,20.09,20.37,20.65,20.97,21.33,21.61,22.01,22.3,22.57,22.85,23.21,23.53,23.81,24.09,24.63,24.91,25.22,25.73,26.01,26.43,26.84,27.13,27.53,27.94,28.22,28.64,29.04,29.32,29.73,30.14,30.42,30.83,31.25,31.53,31.93,32.34,32.62,33.04,33.44,33.72,34.13,34.41,34.73,35.1,35.45,35.79,36.19,36.61,37.03,37.31,37.66,37.99,38.41,38.82,39.24,39.51,39.83,40.2,40.59,41.02,41.3,41.62,41.89,42.25,42.53,42.81,43.09,43.61,43.95,44.23,44.54,45.09,45.56,46.02,46.42,46.95,47.3,47.58,48.05,48.42,48.79,49.15,49.48,49.86,50.24,50.57,51.23,51.7,52.17,52.45,52.78,53.52,53.89,54.38,54.99,55.47,55.76,56.07,56.4,56.79,57.22,57.67,57.96,58.25,58.55,59.05,59.42,60.16,60.49,60.8,61.2,61.6,61.89,62.36,62.68,63.0,63.47,63.79,64.29,64.85,65.18,65.66,66.08,66.48,66.76,67.19,67.53,67.87,68.28,68.69,68.97,69.28,69.65,70.07,70.42,70.75,71.03,71.44,71.77,72.14,72.55,72.82,73.1,73.53,73.83,74.2,74.75,75.3,75.6,75.89,76.17,76.48,76.86,77.2,78.71,79.99,81.54,81.97,84.99,85.66,86.55,87.57,88.44,89.1,89.74,90.97,91.27,91.55,91.96,92.23,92.51,92.93,93.48,93.76,94.03,94.43,94.72,95.27,95.67,95.95,96.31,96.62,96.93,97.46,97.74,98.02,98.44,98.86,99.26,99.62,100.07,100.35,100.76,101.17,101.47,101.85,102.17,102.57,102.87,103.19,103.54,103.97,104.28,104.76,105.05,105.59,106.14,106.42,106.83,107.22,107.51,107.94,108.4,108.69,109.16,109.49,109.8,110.16,110.56,110.95,111.31,111.64,111.91,112.38,112.88,113.28,113.56,113.98,114.39,114.67,114.94,115.5,115.89,116.19,116.87,117.3,117.7,117.97,118.4,119.08,119.5,119.87,120.28,120.88,121.38,121.66,122.07,122.48,122.76,123.08,123.39,123.86,124.27,124.69,125.29,125.78,126.06,126.47,126.88,127.16,127.48,127.87,128.26,128.67,128.96,129.35,129.77,130.06,130.37,130.84,131.16,131.56,131.86,132.27,132.66,133.07,133.35,133.75,134.17,134.45,134.85,135.27,135.55,135.84,136.14,136.67,137.06,137.34,137.77,138.16,138.57,138.87,139.27,139.69,140.06,140.37,140.78,141.08,141.47,141.76,142.22,142.6,142.98,143.33,143.64,143.95,144.38,144.77,145.05,145.48,145.87,146.29,146.58,146.98,147.38,147.69,148.08,148.49,148.78,149.17,149.59,149.87,150.27,150.69,150.97,151.38,151.79,152.07,152.48,152.84,153.19,153.58,153.92,154.29,154.69,155.1,155.51,155.79],"hard":[0.13,1.27,1.71,1.88,3.21,3.56,3.87,4.1,4.35,5.45,5.67,6.08,6.32,6.66,6.86,7.55,7.84,8.11,8.4,8.84,9.39,9.58,9.78,10.08,11.51,11.85,12.96,14.06,15.17,15.55,15.83,16.1,16.25,16.53,16.78,17.06,17.34,17.62,17.89,18.16,18.44,18.71,18.98,19.27,19.56,19.81,20.0,20.23,20.5,20.65,20.91,21.18,21.33,21.61,21.88,22.11,22.3,22.57,22.8,22.98,23.21,23.4,23.57,23.81,23.96,24.15,24.35,24.63,24.79,25.06,25.22,25.37,25.73,25.92,26.13,26.43,26.84,27.01,27.24,27.53,27.94,28.1,28.26,28.64,29.04,29.22,29.45,29.73,30.14,30.42,30.83,31.25,31.4,31.65,31.93,32.34,32.62,32.93,33.08,33.3,33.59,33.85,34.13,34.41,34.64,34.82,34.99,35.16,35.35,35.51,35.79,36.01,36.19,36.4,36.61,36.89,37.08,37.31,37.54,37.72,37.87,38.04,38.27,38.56,38.73,38.95,39.1,39.33,39.51,39.66,39.83,40.09,40.25,40.48,40.76,41.02,41.2,41.35,41.62,41.85,42.03,42.2,42.41,42.66,42.81,43.0,43.16,43.36,43.61,43.8,43.95,44.23,44.46,44.62,44.8,44.95,45.15,45.3,45.46,45.66,45.83,46.02,46.18,46.35,46.5,46.67,46.95,47.2,47.4,47.58,47.77,48.05,48.42,48.62,48.79,49.03,49.27,49.48,49.74,49.96,50.15,50.37,50.57,50.76,51.11,51.34,51.7,51.96,52.17,52.45,52.66,52.85,53.11,53.27,53.44,53.64,53.89,54.1,54.38,54.58,54.79,54.99,55.22,55.47,55.64,55.84,56.07,56.34,56.58,56.74,56.98,57.22,57.42,57.67,57.85,58.02,58.25,58.47,58.73,58.96,59.18,59.42,59.58,60.16,60.49,60.7,60.99,61.2,61.38,61.6,61.77,62.12,62.29,62.48,62.68,62.91,63.09,63.35,63.58,63.79,63.99,64.29,64.56,64.71,64.99,65.18,65.39,65.56,65.75,66.08,66.48,66.76,67.03,67.19,67.39,67.58,67.87,68.28,68.55,68.82,68.97,69.12,69.28,69.43,69.58,69.79,69.96,70.2,70.42,70.62,70.9,71.17,71.44,71.6,71.77,72.0,72.2,72.43,72.59,72.82,73.02,73.24,73.45,73.66,73.83,73.98,74.2,74.47,74.62,74.83,75.13,75.3,75.6,75.76,76.17,76.35,76.56,76.86,77.07,77.62,78.09,78.33,78.71,78.98,79.14,79.38,79.63,79.79,79.99,80.2,80.65,81.1,81.54,81.81,81.97,82.18,82.41,82.64,82.89,83.27,83.52,83.88,84.1,84.32,84.99,85.55,85.87,86.09,86.25,86.55,86.72,86.99,87.14,87.39,87.57,87.74,88.07,88.22,88.44,89.1,89.29,89.74,89.9,90.35,90.59,90.97,91.13,91.41,91.7,91.96,92.11,92.34,92.51,92.77,92.93,93.08,93.27,93.48,93.65,93.87,94.03,94.3,94.55,94.72,94.91,95.17,95.41,95.67,95.86,96.08,96.31,96.5,96.68,96.93,97.18,97.33,97.56,97.74,98.02,98.27,98.44,98.62,98.86,99.1,99.26,99.62,99.77,100.07,100.35,100.61,100.76,100.91,101.17,101.36,101.58,101.85,102.01,102.17,102.41,102.57,102.72,102.87,103.02,103.19,103.5,103.66,103.81,103.97,104.12,104.28,104.54,104.76,104.92,105.17,105.52,105.77,106.0,106.27,106.42,106.57,106.83,107.07,107.22,107.38,107.59,107.78,107.94,108.09,108.25,108.4,108.61,108.77,109.16,109.49,109.72,109.99,110.16,110.56,110.81,111.09,111.31,111.48,111.64,111.91,112.08,112.32,112.88,113.28,113.56,113.98,114.39,114.55,114.79,114.94,115.19,115.5,115.68,115.89,116.05,116.23,116.64,116.87,117.3,117.64,117.87,118.09,118.4,118.64,118.83,119.08,119.5,119.87,120.05,120.28,120.55,120.88,121.17,121.38,121.66,122.07,122.23,122.48,122.76,123.08,123.28,123.58,123.86,124.27,124.69,124.95,125.29,125.45,125.78,126.06,126.47,126.62,126.88,127.16,127.48,127.69,127.87,128.07,128.26,128.67,128.89,129.09,129.35,129.77,130.06,130.28,130.46,130.84,131.0,131.16,131.37,131.56,131.86,132.14,132.36,132.66,132.95,133.35,133.5,133.75,134.17,134.45,134.67,134.85,135.12,135.27,135.44,135.66,135.84,136.1,136.38,136.57,136.77,136.92,137.2,137.39,137.61,137.77,137.92,138.16,138.35,138.57,138.78,138.97,139.27,139.45,139.69,139.95,140.17,140.37,140.54,140.78,141.0,141.17,141.47,141.66,141.82,142.22,142.38,142.6,142.75,142.98,143.33,143.55,143.7,143.85,144.09,144.29,144.5,144.77,145.05,145.35,145.59,145.87,146.29,146.48,146.67,146.98,147.38,147.6,147.8,148.08,148.49,148.78,149.01,149.17,149.59,149.87,150.12,150.27,150.69,150.89,151.09,151.38,151.63,151.79,152.07,152.32,152.48,152.72,152.94,153.19,153.4,153.58,153.83,153.98,154.19,154.37,154.69,155.1,155.51,155.79]}};
+const DATA={"dur":156.489,"bpm":143.6,"drops":[19.57,34.54,47.71,60.29,69.28,82.4,91.02,101.85,115.44,135.48,151.22],"hits":[[0.139,5.21],[1.3,3.52],[3.901,3.3],[5.48,5.98],[5.7,3.42],[7.593,4.09],[7.639,4.05],[9.427,2.5],[15.859,2.21],[16.126,2.86],[16.811,3.11],[16.939,3.02],[17.218,2.89],[17.508,1.88],[17.647,3.05],[17.903,5.18],[18.042,7.4],[18.321,4.39],[18.739,5.45],[18.994,4.37],[19.133,6.63],[19.284,2.01],[19.423,4.67],[19.841,5.77],[20.12,1.89],[20.259,3.45],[20.526,4.68],[20.944,5.22],[21.362,4.9],[21.629,4.65],[22.036,3.39],[22.465,3.84],[22.732,4.98],[23.15,4.38],[23.568,4.6],[23.824,2.82],[24.242,2.81],[24.66,4.28],[24.938,5.57],[25.345,2.87],[25.763,4.16],[26.03,2.77],[26.459,2.0],[26.865,4.39],[27.144,3.43],[27.283,2.69],[27.55,4.75],[27.968,5.64],[28.247,3.59],[28.386,2.52],[28.642,2.91],[29.071,5.31],[29.35,4.29],[29.489,2.85],[29.756,4.61],[29.907,1.95],[30.174,5.55],[30.441,3.22],[30.592,2.63],[30.848,2.47],[31.277,4.99],[31.544,3.24],[31.695,2.06],[31.962,3.49],[32.113,2.1],[32.38,4.79],[32.647,3.21],[33.054,3.25],[33.321,5.76],[33.46,4.86],[33.75,5.33],[34.017,2.05],[34.157,4.79],[34.307,4.0],[34.447,2.75],[34.575,4.15],[34.865,2.32],[35.132,2.36],[35.26,3.11],[35.399,3.74],[35.677,7.97],[35.956,4.11],[36.235,2.57],[36.362,3.65],[36.629,6.35],[36.78,5.55],[37.071,3.2],[37.338,2.18],[37.465,2.61],[38.162,3.9],[39.277,3.57],[40.356,4.64],[40.647,2.47],[40.774,6.1],[41.471,2.89],[41.877,5.0],[42.156,2.87],[42.295,2.54],[42.562,5.45],[42.98,2.84],[43.99,2.33],[44.13,2.11],[44.257,4.04],[44.408,5.53],[44.489,4.03],[45.128,3.89],[45.325,2.37],[45.592,8.04],[45.871,2.46],[46.219,5.04],[46.463,4.04],[46.544,4.52],[46.695,5.85],[46.962,2.37],[47.345,3.83],[47.589,3.16],[47.81,2.79],[47.868,2.57],[48.065,2.85],[48.437,7.18],[48.646,8.69],[48.82,4.68],[48.89,4.78],[49.18,2.2],[49.586,2.64],[49.76,2.84],[49.993,10.31],[50.283,2.63],[50.62,3.07],[50.736,3.07],[51.374,2.75],[52.001,4.13],[52.14,2.69],[52.21,2.71],[52.477,2.76],[52.814,7.17],[53.917,4.41],[54.056,2.8],[54.625,2.33],[55.031,5.33],[55.275,2.76],[55.496,10.95],[55.786,3.89],[56.192,2.67],[56.366,8.69],[56.61,2.63],[56.842,2.49],[57.237,7.78],[57.469,5.74],[57.702,6.48],[57.98,5.61],[58.375,4.32],[58.584,4.86],[58.816,3.79],[59.455,7.02],[60.186,4.31],[60.534,2.72],[60.732,3.89],[61.022,3.01],[61.301,2.37],[61.614,4.0],[62.392,2.28],[62.798,2.84],[62.938,4.66],[63.216,6.87],[63.913,2.17],[64.308,3.17],[64.586,4.16],[65.689,5.91],[66.096,2.51],[66.258,2.0],[66.514,5.22],[66.781,2.81],[67.884,2.77],[68.301,3.02],[68.719,7.11],[68.986,3.07],[69.822,3.14],[70.101,3.32],[70.925,6.24],[71.622,1.92],[72.052,2.25],[72.307,2.56],[72.586,1.82],[73.131,4.59],[73.398,4.5],[74.49,3.08],[74.931,2.24],[75.151,6.37],[75.326,8.42],[75.476,5.6],[75.616,3.42],[75.79,2.22],[75.918,3.56],[76.185,5.6],[76.475,3.39],[76.603,2.82],[76.73,6.85],[76.893,8.57],[78.112,2.61],[78.774,2.72],[79.83,2.27],[80.283,2.34],[81.572,2.65],[83.302,2.9],[85.02,3.35],[85.914,2.1],[86.576,2.2],[86.75,3.07],[87.017,2.75],[87.632,2.35],[88.48,2.11],[90.987,3.64],[91.301,3.29],[91.568,2.78],[91.87,1.99],[92.009,2.27],[92.682,2.99],[93.507,3.07],[93.774,4.55],[94.052,2.5],[94.331,3.52],[94.459,4.93],[94.598,5.68],[94.877,2.73],[95.155,1.88],[95.283,3.61],[95.562,12.12],[95.689,8.71],[95.98,5.39],[96.258,2.63],[96.363,4.17],[96.676,2.7],[96.804,5.68],[97.083,6.45],[97.501,2.41],[97.779,2.34],[97.895,3.84],[98.174,3.94],[98.58,5.88],[99.01,5.93],[99.289,4.71],[99.648,3.08],[100.101,10.76],[100.38,3.56],[100.786,3.96],[100.949,2.63],[101.204,2.48],[101.483,2.46],[101.878,5.96],[102.052,2.98],[102.586,2.91],[102.98,2.7],[103.143,4.82],[103.352,4.49],[104.014,2.53],[104.803,2.22],[105.198,5.22],[105.337,3.0],[105.639,2.23],[106.185,2.78],[106.452,2.58],[106.603,7.46],[106.707,6.47],[106.986,4.06],[107.404,2.68],[107.799,13.63],[108.437,5.37],[108.635,3.13],[108.809,3.57],[108.913,3.87],[109.192,6.22],[109.47,1.93],[109.598,2.83],[109.749,5.2],[110.005,13.12],[110.573,4.24],[110.701,2.6],[110.852,2.61],[111.003,2.03],[111.119,6.69],[111.398,2.99],[111.676,3.34],[111.804,4.89],[111.955,1.97],[112.094,4.56],[112.234,2.77],[112.501,2.61],[112.884,4.35],[113.313,3.43],[113.592,2.84],[113.975,3.01],[114.416,2.59],[114.567,2.03],[114.695,3.32],[115.09,4.12],[115.531,2.32],[115.798,2.84],[116.889,2.82],[117.307,3.83],[117.725,2.36],[117.992,3.8],[118.248,1.96],[119.095,5.71],[119.513,3.25],[119.885,11.3],[120.303,16.68],[120.57,8.11],[120.883,4.92],[121.394,8.57],[121.673,13.53],[122.091,17.68],[122.497,11.16],[122.776,15.87],[123.101,9.61],[123.6,10.88],[123.878,19.44],[124.285,10.98],[124.703,16.29],[124.97,7.07],[125.306,14.5],[125.806,13.26],[126.073,11.39],[126.479,4.07],[126.909,14.75],[127.176,14.52],[127.489,4.37],[127.884,3.64],[128.012,3.38],[128.267,4.08],[128.685,9.08],[128.987,2.85],[129.115,3.73],[129.37,6.72],[129.788,12.19],[130.09,2.76],[130.218,5.78],[130.473,2.69],[131.181,3.7],[131.32,6.52],[131.576,13.22],[131.866,6.39],[132.284,2.49],[132.679,5.14],[133.097,4.17],[133.375,2.75],[133.77,6.77],[134.188,11.86],[134.478,2.56],[134.873,5.12],[135.14,2.72],[135.303,8.37],[135.581,2.54],[135.964,2.38],[136.139,4.13],[136.278,4.99],[136.417,3.0],[136.684,3.47],[137.079,4.31],[137.381,2.33],[137.509,5.91],[137.787,2.37],[138.182,10.28],[138.344,2.79],[138.472,4.22],[138.612,6.65],[138.89,3.02],[139.285,4.47],[139.447,2.02],[139.575,2.34],[139.714,6.86],[139.981,2.83],[140.539,2.7],[140.678,8.68],[140.817,5.56],[141.096,3.38],[141.491,6.46],[141.92,1.99],[142.269,2.1],[142.872,2.37],[143.023,2.47],[143.372,2.48],[143.987,5.72],[144.115,4.14],[144.393,3.12],[144.788,7.56],[145.067,12.22],[145.218,4.55],[145.496,3.5],[145.891,12.53],[146.297,5.73],[146.599,2.88],[146.994,14.91],[147.4,8.44],[147.702,2.65],[148.085,3.95],[148.503,8.8],[148.793,3.35],[149.2,3.69],[149.606,11.96],[149.896,5.53],[150.372,2.45],[150.709,14.8],[150.988,3.24],[151.545,4.71],[152.091,4.38],[152.52,2.92],[152.648,4.22],[153.205,4.75],[153.6,5.0],[153.763,4.11],[154.308,4.66],[154.715,7.24],[154.865,4.35],[155.121,15.68],[155.527,9.4],[155.806,16.87]]};
 (()=>{
 const W=480,H=270,cv=document.getElementById('c'),cx=cv.getContext('2d',{willReadFrequently:true});cx.imageSmoothingEnabled=false;
 const wc=document.createElement('canvas');wc.width=W;wc.height=H;const wx=wc.getContext('2d',{willReadFrequently:true});
@@ -68,44 +68,33 @@ function hookAudio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAu
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;useBlob(f,f.name);idbPut(f)};
 idbGet().then(b=>{if(b)useBlob(b,'saved song')});
 // ---------- level generation ----------
-const V=190,VY=190,BND=235,cps=[15.55,19.57,75.1,119.5,130,151.2];let corners=[],crystals=[],rings=[],DUR=DATA.dur,SS=77.2,SE=91;
-const MINSEG={easy:1.0,normal:.76,hard:.54},GAPB={easy:80,normal:64,hard:48};
+const V=190,VY=190,BND=200,cps=[15.55,19.57,75.1,119.5,130,151.2];let plats=[],rings=[],DUR=DATA.dur,SS=77.2,SE=91,landedN=0;
+const RAPID=148;
+const GAP0={easy:1.25,normal:.86,hard:.62},LEN0={easy:.27,normal:.19,hard:.13},TOL={easy:19,normal:15,hard:12};
 // sections: 0 intro,1 bips,2 groove,3 break,4 sample,5 beat returns,6 quiet,7 build,8 quiet,9 final
 function secOf(t){return t<15.55?0:t<19.57?1:t<75.1?2:t<SS?3:t<SE?4:t<119.5?5:t<130?6:t<144?7:t<151.2?8:9}
-const SEGM=[1,1.5,1.15,1,1,.9,1.5,1,1.4,.85],GAPM=[1.4,1.3,1,1.2,1.4,.88,1.35,1,1.3,.9];
+const GAPM=[1,1.4,1,1,1,.85,1.5,.9,1.4,.9],LENM=[1,1.4,1,1,1,.9,1.4,1,1.3,1];
 function build(){
- SS=S.ss;SE=S.se;corners=[{t:18.9,y:0,d:0}];crystals=[];rings=[];
- const ch=DATA.charts[S.diff],R=rng(11);let cy=0,cd=0,ct=18.9;
- const push=(t,y,d)=>corners.push({t,y,d});
- function advance(to){while(true){if(cd===0){ct=to;return}const tb=cd>0?(BND-cy)/VY:(cy+BND)/VY;if(ct+tb<to-.05){ct+=tb;cy=cd*BND;cd=-cd;push(ct,cy,cd)}else{cy+=cd*VY*(to-ct);ct=to;return}}}
- function recenter(t0){advance(t0);if(Math.abs(cy)<1){cy=0;cd=0;ct=t0;push(t0,0,0);return}cd=-Math.sign(cy);push(ct,cy,cd);const tz=Math.abs(cy)/VY;ct+=tz;cy=0;cd=0;push(ct,0,0)}
- let recentered=false,resumed=false;
- for(const on of ch){
-  if(on<19.2||on>DUR-1.5)continue;
-  if(on>SS-7&&on<SE+1.6){if(!recentered&&on>SS-7){recenter(SS-7);recentered=true}continue}
-  if(recentered&&!resumed){resumed=true;ct=SE+1.6;cy=0;cd=0;push(ct,0,0)}
-  const seg=MINSEG[S.diff]*SEGM[secOf(on)];if(on-ct<seg)continue;
-  advance(on);
-  if(cd===0)cd=R()<.5?-1:1;
-  else if(R()<.14&&Math.abs(cy)<BND*.55)continue;else cd=-cd;
-  if(cy+cd*VY*1.1>BND)cd=-1;else if(cy+cd*VY*1.1<-BND)cd=1;
-  push(on,cy,cd)}
- if(!recentered){recenter(SS-7);}
- // crystals at overshoot spots of corridor corners
- let lastC=-9,k=0;
- for(let i=1;i<corners.length;i++){const c=corners[i],pv=corners[i-1];if(c.t<22||c.t>DUR-4||(c.t>SS-4&&c.t<SE+4)||pv.d===0||c.d===0||c.d===pv.d)continue;
-  k++;if(k%3!==0||c.t-lastC<2.6)continue;const g=gOf(c.t);if(g>140)continue;
-  crystals.push({t:c.t,y:c.y+pv.d*g*.52,got:false});lastC=c.t}
+ SS=S.ss;SE=S.se;plats=[];rings=[];const R=rng(5),VYr=VY;
+ const times=[];let last=-9;
+ const nHit=DATA.hits;
+ for(const h of nHit){const t=h[0];if(t<19.4||t>RAPID-.2)continue;if(t>SS-2.6&&t<SE+1.2)continue;const gap=GAP0[S.diff]*GAPM[secOf(t)];if(t-last>=gap){times.push(t);last=t}}
+ // rapid distorted ending: a fixed beat grid, aligned to the final drop
+ const step=60/DATA.bpm/2,every={easy:3,normal:2,hard:1}[S.diff];
+ let k0=Math.ceil((RAPID-151.22)/step);for(let k=k0;;k++){const t=151.22+k*step;if(t>DUR-.8)break;if(((k-k0)%every)===0)times.push(t)}
+ times.sort((a,b)=>a-b);
+ let y=0,prevEnd=19.4,n=0;
+ for(const t of times){
+  const rapid=t>=RAPID,sec=secOf(t);
+  const len=rapid?.05:Math.max(.06,LEN0[S.diff]*LENM[sec])*(n<3?2.2:1);
+  const dtw=Math.max(.05,t-prevEnd);const reach=VYr*dtw;
+  let m=R()<.38?(R()<.5?-1:1):(R()*2-1);
+  let ny=y+m*reach*(rapid?.9:1);if(ny>BND||ny<-BND){m=-m;ny=y+m*reach}
+  ny=clamp(ny,-BND,BND);
+  if(n===0)ny=0;
+  plats.push({t,len,y:ny,tol:rapid?TOL[S.diff]-1:TOL[S.diff],landed:false,done:false});y=ny;prevEnd=t+len;n++}
  for(let t=SS+1.2,i=0;t<SE-.6;t+=.95,i++)rings.push({t,y:Math.sin(i*.62)*105,ok:false});
 }
-function pathY(t){let lo=0,hi=corners.length-1;if(t<corners[0].t)return 0;while(lo<hi){const m=(lo+hi+1)>>1;if(corners[m].t<=t)lo=m;else hi=m-1}const c=corners[lo];return c.y+c.d*VY*(t-c.t)}
-function gOf(t){const sec=secOf(t);let g=GAPB[S.diff]*GAPM[sec];
- const intro=1-clamp((t-17.2)/3.2,0,1);let o=intro;
- if(t>SS-2.4)o=Math.max(o,t<SE?1:1-clamp((t-SE)/2.0,0,1)*1);
- else o=Math.max(o,clamp((t-(SS-4.4))/2,0,1));
- if(t>=SE&&t<SE+2.2)o=1-clamp((t-SE-.6)/1.6,0,1);
- return lerp(g,320,o)}
-const corridorOn=t=>t>=17.2&&!(t>=SS&&t<SE+.6);
 // ---------- input ----------
 let dirv=0;const kd={U:false,D:false};
 addEventListener('keydown',e=>{
@@ -116,49 +105,51 @@ addEventListener('keyup',e=>{if(e.code===S.kU)kd.U=false;else if(e.code===S.kD)k
 cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;const r=cv.getBoundingClientRect();const y=(e.clientY-r.top)/r.height;dirv=y<.5?-1:1;kd.U=y<.5;kd.D=y>=.5});
 addEventListener('pointerup',()=>{kd.U=kd.D=false});
 // ---------- game state ----------
-let mode='menu',T=0,py=0,pvy=0,camY=0,hist=[],score=0,deaths=0,got=0,flash=0,flashSeed=1,shake=0,inv=0,dead=0,deadAt=0,lastNow=0,nextDrop=0,parts=[],pops=[],bolt=null,sf=0,msgs=[];
+let mode='menu',T=0,py=0,pvy=0,camY=0,hist=[],score=0,deaths=0,flash=0,flashSeed=1,shake=0,inv=0,dead=0,deadAt=0,lastNow=0,nextDrop=0,parts=[],pops=[],bolt=null,sf=0,msgs=[],carried=null,combo=0;
 const COL_RED=['#ff3a2a','#ff7a50','#ffb090','#ff5a3a','#ffd0b0','#d02a1a','#ff9a70','#fff0e0','#ff8a60','#ffc0a0','#e04030','#ffe0d0','#ff6a50','#ffa080','#ff4a30','#fff'];
 const COL_ALL=['#ff3a2a','#ffaa3c','#fff4c8','#6ee6ff','#ff5cd6','#be9eff','#ff7850','#ffffff','#78ffc8','#ffe060','#5aa0ff','#ff90b0','#a0ff60','#c0f0ff','#ffb0ff','#fff0a0'];
+const landedCount=()=>{let c=0;for(const p of plats)if(p.landed)c++;return c};
+const nColors=()=>Math.min(16,2+Math.floor(landedCount()/10));
 function start(){
  if(!songReady){$('songst').textContent='upload the On Sight mp3 first';return}
- build();hookAudio();audio.currentTime=0;T=0;py=0;pvy=0;camY=0;hist=[];score=0;deaths=0;got=0;flash=0;inv=0;dead=0;parts=[];pops=[];msgs=[];bolt=null;dirv=0;sf=0;window.__seenC=0;
+ build();hookAudio();audio.currentTime=0;T=0;py=0;pvy=0;camY=0;hist=[];score=0;deaths=0;flash=0;inv=0;dead=0;parts=[];pops=[];msgs=[];bolt=null;dirv=0;sf=0;carried=null;combo=0;window.__seenG=0;
  nextDrop=0;mode='play';['menu','pause','res'].forEach(i=>$(i).classList.remove('on'));
  audio.play().catch(()=>{});lastNow=performance.now()}
 function pauseGame(){mode='pause';audio.pause();$('pause').classList.add('on')}
 function resume(){$('pause').classList.remove('on');mode='play';audio.play().catch(()=>{});lastNow=performance.now()}
 function toMenu(){audio.pause();mode='menu';['pause','res'].forEach(i=>$(i).classList.remove('on'));$('menu').classList.add('on')}
 $('play').onclick=start;$('resume').onclick=resume;$('quit').onclick=toMenu;$('again').onclick=start;$('back').onclick=toMenu;
-function finish(){mode='res';audio.pause();const tc=crystals.length,pct=tc?got/tc:1,full=S.mode==='full';
- const grade=full?(pct>.85?'S':pct>.5?'A':'B'):(deaths<3&&pct>.8?'A':deaths<8?'B':pct>.5?'C':'D');
- const stars=(full?1:0)+(pct>.5?1:0)+(pct>.85?1:0);
+function finish(){mode='res';audio.pause();const tc=plats.length,lc=landedCount(),pct=tc?lc/tc:1,full=S.mode==='full';
+ const grade=full?(pct>.97?'S':pct>.9?'A':'B'):(deaths<3?'A':deaths<8?'B':deaths<16?'C':'D');
+ const stars=(full?1:0)+(deaths<8?1:0)+(deaths<3?1:0);
  $('stars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);$('grade').textContent=grade;
- $('stat').innerHTML=(full?'FULL RUN':'CHECKPOINT MODE')+' &middot; '+S.diff+'<br>score '+String(score).padStart(7,'0')+'<br>crystals '+got+' / '+tc+' &middot; '+(full?'attempts '+(deaths+1):'crashes '+deaths);$('res').classList.add('on')}
-function die(){if(mode!=='play'||dead>0||inv>0)return;dead=1;deadAt=T;deaths++;audio.pause();shake=10;flash=.6;
+ $('stat').innerHTML=(full?'FULL RUN':'CHECKPOINT MODE')+' &middot; '+S.diff+'<br>score '+String(score).padStart(7,'0')+'<br>gems landed '+lc+' / '+tc+' &middot; '+(full?'attempts '+(deaths+1):'crashes '+deaths);$('res').classList.add('on')}
+function die(){if(mode!=='play'||dead>0||inv>0)return;dead=1;deadAt=T;deaths++;combo=0;carried=null;audio.pause();shake=10;flash=.6;
  const sy=135+(py-camY);for(let i=0;i<46;i++){const a=Math.random()*6.28,s=40+Math.random()*180;parts.push({x:130,y:sy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.9,c:COL_ALL[i%COL_ALL.length]})}}
 function rewind(){
- let c=0;if(S.mode==='checkpoint'){for(const p of [0,15.55,19.57,75.1,SE,119.5,130,151.2])if(p<=deadAt-.4)c=p;}
- T=c;audio.currentTime=T;py=corridorOn(T+.5)?pathY(T+.5):0;if(c===0)py=0;pvy=0;camY=py;hist=[];dirv=0;
- crystals.forEach(k=>{if(k.t>=T)k.got=false});got=crystals.filter(k=>k.got).length;rings.forEach(r=>{if(r.t>=T)r.ok=false});
+ let c=0;if(S.mode==='checkpoint'){for(const p of cps.concat([SE]))if(p<=deadAt-.4)c=p;}
+ T=c;audio.currentTime=T;const nx=plats.find(p=>p.t>=T+.9);py=c===0||!nx?0:nx.y;pvy=0;camY=py;hist=[];dirv=0;carried=null;
+ plats.forEach(p=>{if(p.t>=T-.1){p.landed=false;p.done=false}});rings.forEach(r=>{if(r.t>=T)r.ok=false});
  nextDrop=0;while(nextDrop<DATA.drops.length&&DATA.drops[nextDrop]<T)nextDrop++;
- dead=0;inv=1.8;parts=[];audio.play().catch(()=>{});lastNow=performance.now()}
+ dead=0;inv=1.6;parts=[];audio.play().catch(()=>{});lastNow=performance.now()}
 // ---------- update ----------
 function update(dt){
  if(dead>0){dead-=dt;if(dead<=.15&&dead>0)dead=0,rewind();return}
  T=audio.currentTime;
  const inSample=T>=SS&&T<SE;
- const target=dirv*VY;
- if(inSample)pvy+=(target-pvy)*Math.min(1,dt/.2);else pvy=target;
- py+=pvy*dt;if(py<-250){py=-250;pvy=0}if(py>250){py=250;pvy=0}
+ if(carried){py=carried.y;pvy=0;if(T>=carried.t+carried.len){carried=null}}
+ else{const target=dirv*VY;if(inSample)pvy+=(target-pvy)*Math.min(1,dt/.2);else pvy=target;py+=pvy*dt;if(py<-250){py=-250;pvy=0}if(py>250){py=250;pvy=0}}
  camY+=(py*.85-camY)*Math.min(1,dt*3.2);
  hist.push({t:T,y:py});while(hist.length>1&&hist[0].t<T-1.1)hist.shift();
  if(inv>0)inv-=dt;
  sf=clamp((T-SS)/1.3,0,1);if(T>=SE)sf=0;
- // collision with corridor walls
- if(corridorOn(T)&&inv<=0){const g=gOf(T);if(Math.abs(py-pathY(T))>g-3){die();return}}
- // crystals + rings
- for(const k of crystals){const dx=(k.t-T)*V;if(dx>40)break;if(k.got||dx<-40)continue;if(Math.hypot(dx,k.y-py)<14){k.got=true;got++;score+=500;flash=Math.max(flash,.25);msgs.push({x:130,y:135+(py-camY)-16,l:1.1,txt:'+COLOR'});for(let i=0;i<20;i++){const a=Math.random()*6.28,s=50+Math.random()*130;parts.push({x:130,y:135+(py-camY),vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.7,c:COL_ALL[i%COL_ALL.length]})}}}
+ // gems: land or crash
+ for(const p of plats){
+  if(p.t-.04>T)break;if(p.done)continue;
+  if(!p.landed&&T>=p.t-.03&&T<=p.t+p.len+.03&&Math.abs(py-p.y)<=p.tol){p.landed=true;carried=p;py=p.y;combo++;score+=100+Math.min(combo,30)*10;flash=Math.max(flash,.12);pops.push({x:130,y:135+(p.y-camY),r:5,l:.45});for(let i=0;i<8;i++){const a=Math.random()*6.28,s=30+Math.random()*90;parts.push({x:130,y:135+(p.y-camY),vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.4,c:COL_ALL[i%COL_ALL.length]})}}
+  if(T>p.t+p.len+.03){p.done=true;if(!p.landed){if(inv>0){p.landed=true}else{die();return}}}}
  for(const r of rings){const dx=(r.t-T)*V;if(dx>30)break;if(r.ok||dx<-30)continue;if(Math.abs(dx)<6){r.ok=true;if(Math.abs(py-r.y)<44){score+=150;pops.push({x:130,y:135+(r.y-camY),r:6,l:.5})}}}
- score+=Math.round(dt*40);
+ score+=Math.round(dt*20);
  while(nextDrop<DATA.drops.length&&DATA.drops[nextDrop]<=T){const dd=DATA.drops[nextDrop++];if(T-dd<1){flash=.9;flashSeed=(dd*100)|0;bolt=1;shake=6}}
  if(T>DATA.drops[0]&&Math.random()<dt*.3&&!inSample){flash=Math.max(flash,.3);flashSeed=(Math.random()*1e6)|0;bolt=1}
  flash=Math.max(0,flash-dt*1.8);shake=Math.max(0,shake-dt*20);
@@ -194,23 +185,6 @@ function drawWorld(T,cam,fin){
   for(let k=k0;k<k0+W/L.s+3;k++){const x=k*L.s-cxs*L.f,yo=hash(k+L.y)*14;g.beginPath();g.arc(x,yy+yo,L.r,0,7);g.fill()}g.fillRect(0,yy+10,W,H)}
  // lightning bolt
  if(flash>.2&&bolt){const R=rng(flashSeed);let x=40+R()*400,y=0;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(x,y);while(y<190){y+=14+R()*16;x+=(R()-.5)*50;g.lineTo(x,y)}g.stroke();g.strokeStyle='rgba(190,180,255,.8)';g.lineWidth=1;g.stroke()}
- // corridor walls following the path
- if(corridorOn(T)||corridorOn(T+4)){
-  const sec=secOf(T),PAIR=T<T_DROP+1?['#ff5a44','#ff8a70']:[['#6ee6ff','#ff5cd6'],['#ffd88a','#6ee6ff'],['#9ab8ff','#ffffff']][sec%3];
-  const cT=PAIR[0],cB=PAIR[1],step=4,N=Math.ceil(W/step)+2;
-  const pts=[];for(let i=0;i<=N;i++){const x=i*step,t=T+(x-130)/V;pts.push({x,t,y:135+(pathY(t)-cam),g:corridorOn(t)?gOf(t):400,on:corridorOn(t)})}
-  for(const side of [-1,1]){
-   const col=side<0?cT:cB;g.beginPath();
-   g.moveTo(pts[0].x,side<0?-80:H+80);for(const p of pts)g.lineTo(p.x,p.y+side*p.g);g.lineTo(pts[N].x,side<0?-80:H+80);g.closePath();
-   g.fillStyle='#0b0618';g.fill();
-   g.save();g.clip();g.strokeStyle=col;g.globalAlpha=.16;g.lineWidth=1;
-   for(let k=-40;k<W+60;k+=14){g.beginPath();g.moveTo(k-(cam%14),-80);g.lineTo(k-(cam%14)+side*0+280,H+80);g.stroke()}
-   g.restore();g.globalAlpha=1;
-   // edge: bright rim + glow + crystal teeth
-   g.beginPath();pts.forEach((p,i)=>{const y=p.y+side*p.g;i?g.lineTo(p.x,y):g.moveTo(p.x,y)});
-   g.strokeStyle=col;g.globalAlpha=.4;g.lineWidth=11;g.stroke();g.globalAlpha=.85;g.lineWidth=4;g.stroke();g.globalAlpha=1;g.lineWidth=1;g.strokeStyle='#fff';g.stroke();
-   g.fillStyle=col;for(let i=0;i<pts.length-1;i+=3){const p=pts[i],q=pts[i+1];const y=p.y+side*p.g;g.beginPath();g.moveTo(p.x,y);g.lineTo(p.x+step*1.5,y+(q.y-p.y)*1.5+side*(-7));g.lineTo(p.x+step*3,y+(q.y-p.y)*3);g.fill()}}
- }
  // sample rings
  for(const r of rings){const sx=130+(r.t-T)*V;if(sx<-30||sx>W+30)continue;const gy=135+(r.y-cam);g.lineWidth=3;g.strokeStyle=r.ok?'#fff4c8':'#ffd88a';g.beginPath();g.ellipse(sx,gy,9,40,0,0,7);g.stroke();g.lineWidth=1;g.strokeStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(sx,gy,5,28,0,0,7);g.stroke()}
  // foreground shards (passing close)
@@ -241,7 +215,7 @@ function post(T){
 function lineX(t){return 130-(T-t)*V}
 function histY(t){let a=hist[0],b=hist[hist.length-1];if(!a)return py;if(t<=a.t)return a.y;for(let i=hist.length-1;i>0;i--){if(hist[i-1].t<=t){const u=hist[i-1],v=hist[i];return lerp(u.y,v.y,(t-u.t)/Math.max(1e-6,v.t-u.t))}}return b.y}
 function drawPlayer(T,cam){
- const redPhase=T<T_DROP+1,solidT=sf;const n=Math.min(16,2+got);const pal=redPhase?COL_RED:COL_ALL;
+ const redPhase=T<T_DROP+1,solidT=sf;const n=nColors();const pal=redPhase?COL_RED:COL_ALL;
  cx.save();cx.globalCompositeOperation='lighter';cx.lineWidth=1;
  const trail=.5,hy=135+(py-cam),blink=inv>0&&(Math.floor(inv*16)&1);
  const NS=26;
@@ -259,14 +233,15 @@ function drawPlayer(T,cam){
  for(const p of pops){cx.strokeStyle='rgba(255,230,190,'+Math.max(0,p.l*2)+')';cx.lineWidth=1;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.stroke()}
  for(const p of parts){cx.fillStyle=p.c;cx.globalAlpha=clamp(p.l*2,0,1);cx.fillRect(p.x|0,p.y|0,2,2)}cx.globalAlpha=1;
  cx.font='bold 9px monospace';for(const m of msgs){cx.fillStyle='rgba(255,255,255,'+clamp(m.l*2,0,1)+')';cx.fillText(m.txt,m.x,m.y)}}
-// crystal pickup: pale faceted crystal (restrained palette), drawn over the post pass
-function drawCrystals(T,cam){
- const acc=T<T_DROP+1?'#ff6a50':'#bfe9ff';
- for(const k of crystals){if(k.got)continue;const sx=130+(k.t-T)*V;if(sx<-20||sx>W+20)continue;const y=135+(k.y-cam)+Math.sin(T*3+k.t)*2,sp=Math.cos(T*2.2+k.t*3);const w=7*Math.abs(sp)+2;
-  const gr=cx.createRadialGradient(sx,y,0,sx,y,18);gr.addColorStop(0,acc+'aa');gr.addColorStop(1,'rgba(0,0,0,0)');cx.save();cx.globalCompositeOperation='lighter';cx.fillStyle=gr;cx.fillRect(sx-20,y-20,40,40);cx.restore();
-  cx.fillStyle='#e8eef6';cx.beginPath();cx.moveTo(sx,y-11);cx.lineTo(sx+w,y);cx.lineTo(sx,y+11);cx.lineTo(sx-w,y);cx.fill();
-  cx.fillStyle='#9aa8bc';cx.beginPath();cx.moveTo(sx,y-11);cx.lineTo(sx,y+11);cx.lineTo(sx-w,y);cx.fill();
-  cx.strokeStyle=acc;cx.lineWidth=1;cx.strokeRect(sx-w-3.5,y-13.5,(w+3)*2+1,27)}}
+// gems: small platforms whose color is taken from the sky behind them
+function gemCol(T,sy){if(T<T_DROP+1)return['#ff5a44','#ffd8c8'];const f=clamp(1-(sy/H)*.78-.12,0,.99)*(PALR.length-1);const i=f|0,t=f-i,a=PALR[i],b=PALR[Math.min(i+1,PALR.length-1)];const c=[0,1,2].map(k=>lerp(a[k],b[k],t));const lt=c.map(v=>Math.min(255,v*.55+150)),hi=c.map(v=>Math.min(255,v*.25+215));return['rgb('+lt.map(v=>v|0)+')','rgb('+hi.map(v=>v|0)+')']}
+function drawGems(T,cam){
+ for(const p of plats){const sx=130+(p.t-T)*V;const w=Math.max(16,p.len*V);if(sx>W+30||sx+w<-30)continue;const y=135+(p.y-cam);
+  const [c1,c2]=gemCol(T,y);const act=p.landed;const x0=sx,x1=sx+w,h=5.5;
+  const gr=cx.createRadialGradient((x0+x1)/2,y,0,(x0+x1)/2,y,w*.6+12);gr.addColorStop(0,c1);gr.addColorStop(1,'rgba(0,0,0,0)');cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=act?.8:.45;cx.fillStyle=gr;cx.fillRect(x0-14,y-18,w+28,36);cx.restore();
+  cx.fillStyle=c1;cx.beginPath();cx.moveTo(x0-4,y);cx.lineTo(x0+w*.18,y-h);cx.lineTo(x1-w*.18,y-h);cx.lineTo(x1+4,y);cx.lineTo(x1-w*.18,y+h);cx.lineTo(x0+w*.18,y+h);cx.closePath();cx.fill();
+  cx.fillStyle=c2;cx.beginPath();cx.moveTo(x0-4,y);cx.lineTo(x0+w*.18,y-h);cx.lineTo(x1-w*.18,y-h);cx.lineTo(x1+4,y);cx.closePath();cx.fill();
+  cx.strokeStyle='#fff';cx.globalAlpha=.9;cx.lineWidth=1;cx.beginPath();cx.moveTo(x0-4,y);cx.lineTo(x0+w*.18,y-h);cx.lineTo(x1-w*.18,y-h);cx.lineTo(x1+4,y);cx.stroke();cx.globalAlpha=1}}
 function drawScopeWave(T){
  if(!an||T>T_DROP+4)return;const a=T<T_BIP?1:clamp(1-(T-T_BIP)/(T_DROP+4-T_BIP),.15,1);
  cx.save();cx.globalCompositeOperation='lighter';cx.strokeStyle='rgba(255,70,50,'+(.9*a)+')';cx.shadowColor='#ff2a1a';cx.shadowBlur=6;cx.lineWidth=T<4?1:2;
@@ -278,8 +253,8 @@ function hints(T){
  let msg=null;
  if(T>=1&&T<9)msg='PRESS '+kname(S.kU).toUpperCase()+' to go UP, '+kname(S.kD).toUpperCase()+' to go DOWN - you keep going until you press the other';
  else if(T>=9&&T<17)msg='practice: switch direction in rhythm to make zig-zags';
- else if(T>=17&&T<27)msg='stay inside the glowing walls - turn with the music';
- else if(crystals.length){for(const k of crystals){const dx=(k.t-T)*V;if(!k.got&&dx>20&&dx<200&&!window.__seenC){msg='CRYSTAL: grab it for more colors in your trail';if(dx<60)window.__seenC=T;break}}if(window.__seenC&&T-window.__seenC>5)msg=null}
+ else if(T>=17&&T<27)msg='land on the GEMS - line up with each one to ride it';
+ else if(T>=27&&T<33)msg='miss a gem and you crash - each landing adds colors';
  if(!msg)return;cx.font='bold 9px monospace';const w=cx.measureText(msg).width+14;cx.fillStyle='rgba(0,0,0,.7)';cx.fillRect(W/2-w/2,H-42,w,15);cx.strokeStyle=T<T_DROP+1?'#ff6a50':'#ffe0a0';cx.strokeRect(W/2-w/2+.5,H-41.5,w-1,14);cx.fillStyle='#fff';cx.textAlign='center';cx.fillText(msg,W/2,H-31);cx.textAlign='left'}
 function hud(T){
  const ac=T<T_DROP+1?'#ff6a50':'#ffe0a0';cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(0,0,W,4);cx.fillStyle=ac;cx.fillRect(0,0,W*T/DUR,3);cx.fillStyle='#fff';for(const c of cps){if(c>0)cx.fillRect(W*c/DUR,0,1,5)}
@@ -287,19 +262,19 @@ function hud(T){
  cx.textAlign='left';cx.fillStyle=ac;cx.globalAlpha=.8;cx.fillText(S.diff.toUpperCase()+(S.mode==='full'?' FULL':''),6,16);cx.globalAlpha=1;
  // compact A/B indicator
  const box=(x,l,k,on)=>{cx.fillStyle=on?ac:'rgba(0,0,0,.55)';cx.fillRect(x,H-20,52,15);cx.strokeStyle=ac;cx.lineWidth=1;cx.strokeRect(x+.5,H-19.5,51,14);cx.fillStyle=on?'#000':ac;cx.font='bold 9px monospace';cx.fillText(l+' '+k,x+4,H-9)};
- box(6,'\u25B2',kname(S.kU).toUpperCase().slice(0,5),dirv<0);box(64,'\u25BC',kname(S.kD).toUpperCase().slice(0,5),dirv>0);cx.fillStyle=ac;cx.fillText('\u25C6 '+got+'/'+crystals.length,126,H-9);if(S.mode==='full')cx.fillText('ATTEMPT '+(deaths+1),190,H-9);
+ box(6,'\u25B2',kname(S.kU).toUpperCase().slice(0,5),dirv<0);box(64,'\u25BC',kname(S.kD).toUpperCase().slice(0,5),dirv>0);cx.fillStyle=ac;cx.fillText('\u25C6 '+landedCount()+'/'+plats.length,126,H-9);if(S.mode==='full')cx.fillText('ATTEMPT '+(deaths+1),190,H-9);
  if(inv>0){cx.fillStyle=ac;cx.globalAlpha=.7;cx.fillText('CHECKPOINT',W/2-26,H-8);cx.globalAlpha=1}}
 function render(){
  const cam=camY;drawWorld(T,cam,false);post(T);
  cx.save();if(shake>0)cx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
- drawScopeWave(T);drawCrystals(T,cam);drawPlayer(T,cam);cx.restore();hud(T);hints(T);
+ drawScopeWave(T);drawGems(T,cam);drawPlayer(T,cam);cx.restore();hud(T);hints(T);
  // finale bloom
  if(sf>0){const a=sf*.12;cx.fillStyle='rgba(255,236,190,'+a+')';cx.fillRect(0,0,W,H)}}
 function idleRender(){const t=performance.now()/1000;cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.strokeStyle='#ff4a38';cx.shadowColor='#ff2a1a';cx.shadowBlur=6;cx.beginPath();for(let x=0;x<W;x++){const Y=135+Math.sin(x*.05+t*3)*Math.sin(x*.011+t)*40+(Math.random()-.5)*1.5;x?cx.lineTo(x,Y):cx.moveTo(x,Y)}cx.stroke();cx.shadowBlur=0}
 function loop(now){const dt=Math.min(.05,Math.max(0,(now-lastNow)/1000));lastNow=now;
  try{if(mode==='play'){update(dt);if(mode==='play'||mode==='res')render()}else if(mode==='pause'){}else if(mode==='res'){}else idleRender()}catch(e){console.error(e)}
  requestAnimationFrame(loop)}
-window.__game={get T(){return T},get mode(){return mode},get deaths(){return deaths},get score(){return score},seek(t){audio.currentTime=t},get py(){return py},get got(){return got},get n(){return crystals.length},set dir(v){dirv=v},path:t=>pathY(t),get corners(){return corners},get got(){return got},get n(){return crystals.length},set dir(v){dirv=v}};
+window.__game={get T(){return T},get mode(){return mode},get deaths(){return deaths},get score(){return score},seek(t){audio.currentTime=t},get py(){return py},get landed(){return landedCount()},get n(){return plats.length},set dir(v){dirv=v},get plats(){return plats}};
 lastNow=performance.now();requestAnimationFrame(loop);
 })();
 </script></body></html>
