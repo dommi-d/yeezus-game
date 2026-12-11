@@ -184,6 +184,11 @@ function drawWorld(T,cam,fin){
   for(let k=k0;k<k0+W/L.s+3;k++){const x=k*L.s-cxs*L.f,yo=hash(k+L.y)*14;g.beginPath();g.arc(x,yy+yo,L.r,0,7);g.fill()}g.fillRect(0,yy+10,W,H)}
  // lightning bolt
  if(flash>.2&&bolt){const R=rng(flashSeed);let x=40+R()*400,y=0;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(x,y);while(y<190){y+=14+R()*16;x+=(R()-.5)*50;g.lineTo(x,y)}g.stroke();g.strokeStyle='rgba(190,180,255,.8)';g.lineWidth=1;g.stroke()}
+ // gates (original look): dark shards with a bright rim and a magenta chevron at each tip
+ for(const o of gates){const sx=130+(o.t-T)*V;if(sx<-30||sx>W+30)continue;const gy=135+(o.y-cam),top=gy-o.gap,bot=gy+o.gap;g.fillStyle='#14082e';
+  g.beginPath();g.moveTo(sx-8,top);g.lineTo(sx-3,top-90);g.lineTo(sx+3,-60);g.lineTo(sx+8,top);g.lineTo(sx+3,top-6);g.fill();
+  g.beginPath();g.moveTo(sx-8,bot);g.lineTo(sx-3,bot+90);g.lineTo(sx+3,H+60);g.lineTo(sx+8,bot);g.lineTo(sx+3,bot+6);g.fill();
+  g.fillStyle='#ffe0b0';g.fillRect(sx-8,top-1,16,1);g.fillRect(sx-8,bot,16,1);g.strokeStyle='#ff5cd6';g.lineWidth=1;g.beginPath();g.moveTo(sx-8,top-2);g.lineTo(sx,top-34);g.lineTo(sx+8,top-2);g.moveTo(sx-8,bot+2);g.lineTo(sx,bot+34);g.lineTo(sx+8,bot+2);g.stroke()}
  // sample rings
  for(const r of rings){const sx=130+(r.t-T)*V;if(sx<-30||sx>W+30)continue;const gy=135+(r.y-cam);g.lineWidth=3;g.strokeStyle=r.ok?'#fff4c8':'#ffd88a';g.beginPath();g.ellipse(sx,gy,9,40,0,0,7);g.stroke();g.lineWidth=1;g.strokeStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(sx,gy,5,28,0,0,7);g.stroke()}
  // foreground shards (passing close)
@@ -234,19 +239,6 @@ function drawPlayer(T,cam){
  cx.font='bold 9px monospace';for(const m of msgs){cx.fillStyle='rgba(255,255,255,'+clamp(m.l*2,0,1)+')';cx.fillText(m.txt,m.x,m.y)}}
 // gems: small platforms whose color is taken from the sky behind them
 function gemCol(T,sy){if(T<T_DROP+1)return['#ff5a44','#ffd8c8'];const f=clamp(1-(sy/H)*.78-.12,0,.99)*(PALR.length-1);const i=f|0,t=f-i,a=PALR[i],b=PALR[Math.min(i+1,PALR.length-1)];const c=[0,1,2].map(k=>lerp(a[k],b[k],t));const lt=c.map(v=>Math.min(255,v*.55+150)),hi=c.map(v=>Math.min(255,v*.25+215));return['rgb('+lt.map(v=>v|0)+')','rgb('+hi.map(v=>v|0)+')']}
-function gem(x,y,r,c1,c2){cx.fillStyle=c1;cx.beginPath();cx.moveTo(x,y-r);cx.lineTo(x+r*.8,y);cx.lineTo(x,y+r);cx.lineTo(x-r*.8,y);cx.closePath();cx.fill();cx.fillStyle=c2;cx.beginPath();cx.moveTo(x,y-r);cx.lineTo(x+r*.8,y);cx.lineTo(x,y);cx.closePath();cx.fill();cx.strokeStyle='#fff';cx.lineWidth=1;cx.globalAlpha=.9;cx.beginPath();cx.moveTo(x-r*.8,y);cx.lineTo(x,y-r);cx.lineTo(x+r*.8,y);cx.stroke();cx.globalAlpha=1}
-function drawGates(T,cam){
- for(const p of gates){const sx=130+(p.t-T)*V;if(sx<-24||sx>W+24)continue;const y=135+(p.y-cam),top=y-p.gap,bot=y+p.gap;
-  const [c1,c2]=gemCol(T,y);const dim=p.ok?.55:1;cx.save();cx.globalAlpha=dim;
-  // glow halo around the gap
-  const gr=cx.createRadialGradient(sx,y,p.gap*.2,sx,y,p.gap*1.5+16);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.7,c1.replace('rgb','rgba').replace(')',',.18)'));gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fillRect(sx-50,y-p.gap-40,100,p.gap*2+80);
-  for(const sg of [-1,1]){const tip=sg<0?top:bot,far=sg<0?-60:H+60;
-   cx.fillStyle='#0a0516';cx.beginPath();cx.moveTo(sx-10,tip);cx.lineTo(sx-4,tip+sg*70);cx.lineTo(sx-3,far);cx.lineTo(sx+3,far);cx.lineTo(sx+4,tip+sg*70);cx.lineTo(sx+10,tip);cx.closePath();cx.fill();
-   cx.strokeStyle=c1;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(sx-10,tip);cx.lineTo(sx-4,tip+sg*70);cx.lineTo(sx-3,far);cx.moveTo(sx+10,tip);cx.lineTo(sx+4,tip+sg*70);cx.lineTo(sx+3,far);cx.stroke();
-   cx.fillStyle=c1;cx.globalAlpha=dim*.35;cx.fillRect(sx-12,tip-(sg<0?2:0),24,3);cx.globalAlpha=dim;
-   gem(sx,tip+sg*4,9,c1,c2)}
-  cx.restore()}}
-
 function drawScopeWave(T){
  if(!an||T>T_DROP+4)return;const a=T<T_BIP?1:clamp(1-(T-T_BIP)/(T_DROP+4-T_BIP),.15,1);
  cx.save();cx.globalCompositeOperation='lighter';cx.strokeStyle='rgba(255,70,50,'+(.9*a)+')';cx.shadowColor='#ff2a1a';cx.shadowBlur=6;cx.lineWidth=T<4?1:2;
@@ -272,7 +264,7 @@ function hud(T){
 function render(){
  const cam=camY;drawWorld(T,cam,false);post(T);
  cx.save();if(shake>0)cx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
- drawScopeWave(T);drawGates(T,cam);drawPlayer(T,cam);cx.restore();hud(T);hints(T);
+ drawScopeWave(T);drawPlayer(T,cam);cx.restore();hud(T);hints(T);
  // finale bloom
  if(sf>0){const a=sf*.12;cx.fillStyle='rgba(255,236,190,'+a+')';cx.fillRect(0,0,W,H)}}
 function idleRender(){const t=performance.now()/1000;cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.strokeStyle='#ff4a38';cx.shadowColor='#ff2a1a';cx.shadowBlur=6;cx.beginPath();for(let x=0;x<W;x++){const Y=135+Math.sin(x*.05+t*3)*Math.sin(x*.011+t)*40+(Math.random()-.5)*1.5;x?cx.lineTo(x,Y):cx.moveTo(x,Y)}cx.stroke();cx.shadowBlur=0}
