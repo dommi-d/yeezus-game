@@ -22,14 +22,14 @@ input[type=number]{font:inherit;width:6.5em;background:#150a1c;color:var(--ink);
 #stars{font-size:clamp(24px,5vw,50px);color:#d8901a;letter-spacing:.2em}#grade{font-size:clamp(34px,8vw,84px);color:#7a1a0a;font-weight:700;line-height:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><div id="wrap"><div id="stage"><canvas id="c" width="480" height="270"></canvas>
-<div class="ov on" id="menu">
+<div class="ov" id="menu">
  <h2>YEEZUS &middot; CHAPTER 1</h2><h1>ON SIGHT</h1>
  <div class="row"><label class="btn" for="file">UPLOAD SONG (mp3)</label><input type="file" id="file" accept="audio/*" hidden><span id="songst">no song loaded</span></div>
  <div class="row">DIFFICULTY <button data-d="easy">EASY</button><button data-d="normal">NORMAL</button><button data-d="hard">HARD</button></div>
  <div class="row">MODE <button data-m="checkpoint">CHECKPOINTS</button><button data-m="full">FULL RUN</button></div>
  <div class="row">JUMP KEY <button id="kU">SPACE</button> <span class="dim">click, then press a key</span></div>
  <div class="row">choir sample from <input type="number" id="ss" step="0.1" min="30" max="150"> to <input type="number" id="se" step="0.1" min="30" max="154"> s</div>
- <button id="play" style="font-size:1.3em">PLAY</button>
+ <div class="row"><button id="play" style="font-size:1.3em">PLAY</button><button id="closep">BACK TO MAP</button></div>
  <div class="dim" style="text-align:left;max-width:54ch"><b style="color:var(--gold)">HOW TO PLAY</b><br>You fly forward on the beat and steer with one key. <b>Tap</b> to hop, <b>hold</b> to float, <b>let go</b> to dive.<br>Fly through the <b>gap between each pair of gems and shards</b>. Touch one and you crash. Every few gates you clear adds a color to your trail. Touch: tap the screen. Esc = pause.<br><b>Checkpoints</b> restarts you at the last section. <b>Full run</b> restarts the whole song.</div>
 </div>
 <div class="ov" id="pause"><h1>PAUSED</h1><div class="row"><button id="resume">RESUME</button><button id="quit">MENU</button></div></div>
@@ -37,6 +37,7 @@ input[type=number]{font:inherit;width:6.5em;background:#150a1c;color:var(--ink);
 </div></div>
 <script>
 const DATA=__DATA__;
+const MAPBG_SRC='__MAPBG__';
 (()=>{
 const W=480,H=270,cv=document.getElementById('c'),cx=cv.getContext('2d',{willReadFrequently:true});cx.imageSmoothingEnabled=false;
 const wc=document.createElement('canvas');wc.width=W;wc.height=H;const wx=wc.getContext('2d',{willReadFrequently:true});
@@ -116,9 +117,10 @@ function start(){
  audio.play().catch(()=>{});lastNow=performance.now()}
 function pauseGame(){mode='pause';audio.pause();$('pause').classList.add('on')}
 function resume(){$('pause').classList.remove('on');mode='play';audio.play().catch(()=>{});lastNow=performance.now()}
-function toMenu(){audio.pause();mode='menu';['pause','res'].forEach(i=>$(i).classList.remove('on'));$('menu').classList.add('on')}
-$('play').onclick=start;$('resume').onclick=resume;$('quit').onclick=toMenu;$('again').onclick=start;$('back').onclick=toMenu;
-function finish(){mode='res';audio.pause();const tc=gates.length,pc=passedCount(),pct=tc?pc/tc:1,full=S.mode==='full';
+function toMenu(){if(audio)audio.pause();mode='menu';['pause','res','menu'].forEach(i=>$(i).classList.remove('on'))}
+function openPanel(){if(mode!=='menu')return;$('menu').classList.add('on')}
+$('play').onclick=start;$('closep').onclick=()=>$('menu').classList.remove('on');$('resume').onclick=resume;$('quit').onclick=toMenu;$('again').onclick=start;$('back').onclick=toMenu;
+function finish(){mode='res';audio.pause();S.done=true;save();const tc=gates.length,pc=passedCount(),pct=tc?pc/tc:1,full=S.mode==='full';
  const grade=full?(pct>.97?'S':pct>.9?'A':'B'):(deaths<3?'A':deaths<8?'B':deaths<16?'C':'D');
  const stars=(full?1:0)+(deaths<8?1:0)+(deaths<3?1:0);
  $('stars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);$('grade').textContent=grade;
@@ -267,9 +269,54 @@ function render(){
  drawScopeWave(T);drawPlayer(T,cam);cx.restore();hud(T);hints(T);
  // finale bloom
  if(sf>0){const a=sf*.12;cx.fillStyle='rgba(255,236,190,'+a+')';cx.fillRect(0,0,W,H)}}
-function idleRender(){const t=performance.now()/1000;cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.strokeStyle='#ff4a38';cx.shadowColor='#ff2a1a';cx.shadowBlur=6;cx.beginPath();for(let x=0;x<W;x++){const Y=135+Math.sin(x*.05+t*3)*Math.sin(x*.011+t)*40+(Math.random()-.5)*1.5;x?cx.lineTo(x,Y):cx.moveTo(x,Y)}cx.stroke();cx.shadowBlur=0}
+// ---------- mountain menu ----------
+const MAPBG=new Image();MAPBG.src=MAPBG_SRC;
+const NODES=[[186,46],[250,52],[294,92],[198,120],[311,148],[179,174],[332,196],[139,214],[371,228],[30,238]];
+const NAMES=['ON SIGHT','BLACK SKINHEAD','I AM A GOD'];
+let mapMsg='',mapMsgT=0,hover=-1;
+const HUDB={upload:[300,1,114,11],keys:[422,1,52,11],play:[6,252,164,14]};
+function catmull(P,steps){const out=[],Q=[P[0],...P,P[P.length-1]];for(let i=1;i<Q.length-2;i++){const p0=Q[i-1],p1=Q[i],p2=Q[i+1],p3=Q[i+2];for(let s=0;s<steps;s++){const t=s/steps,t2=t*t,t3=t2*t;out.push([0,1].map(k=>.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3)))}}out.push(P[P.length-1]);return out}
+const MAPPATH=catmull(NODES,14);
+const mapCur=()=>S.done?1:0;
+function mapHit(x,y){for(const k in HUDB){const r=HUDB[k];if(x>=r[0]-2&&x<=r[0]+r[2]+2&&y>=r[1]-2&&y<=r[1]+r[3]+2)return k}
+ for(let i=0;i<9;i++){const [nx,ny]=NODES[i];if(Math.hypot(x-nx,y-ny)<=12)return i}return -1}
+function mapClick(x,y){const h=mapHit(x,y);if(h==='upload'||h==='keys'||h==='play'||h===0){openPanel();return}
+ if(h===1){mapMsg=S.done?'BLACK SKINHEAD: next level - not built yet':'finish ON SIGHT first';mapMsgT=2.2}
+ else if(typeof h==='number'&&h>1){mapMsg='LOCKED';mapMsgT=1.2}}
+function mapPos(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
+cv.addEventListener('pointerdown',e=>{if(mode==='menu'&&!$('menu').classList.contains('on')){const[p,q]=mapPos(e);mapClick(p,q)}});
+cv.addEventListener('pointermove',e=>{if(mode!=='menu')return;const[p,q]=mapPos(e);const h=mapHit(p,q);hover=typeof h==='number'?h:-1;cv.style.cursor=(h!==-1&&h!==undefined)?'pointer':'default'});
+addEventListener('keydown',e=>{if(mode==='menu'&&e.code==='Enter'&&!rebind)openPanel()});
+function mapRender(){
+ const t=performance.now()/1000,dt=1/60;if(mapMsgT>0)mapMsgT-=dt;
+ if(MAPBG.complete&&MAPBG.naturalWidth)cx.drawImage(MAPBG,0,0,W,H);else{cx.fillStyle='#060c1c';cx.fillRect(0,0,W,H)}
+ const cur=mapCur();
+ // path, dotted, split at node boundaries
+ const per=MAPPATH.length/(NODES.length-1);
+ for(let j=0;j<MAPPATH.length;j+=1){const i=Math.min(NODES.length-2,Math.floor(j/per));const col=i<cur?'#ffd88a':i===cur?'#ffffff':'#9fb6dc';const[x,y]=MAPPATH[j];if(j%2===0){cx.fillStyle='rgba(4,8,20,.85)';cx.fillRect(Math.round(x-2),Math.round(y-2),4,4);cx.fillStyle=col;cx.fillRect(Math.round(x-1),Math.round(y-1),2,2)}}
+ cx.font='bold 8px monospace';cx.textBaseline='alphabetic';
+ for(let i=0;i<10;i++){const [x,y]=NODES[i];
+  if(i===9){cx.fillStyle='#020206';cx.strokeStyle='#6e8cc0';cx.beginPath();cx.moveTo(x-14,y);cx.lineTo(x-14,y-12);cx.lineTo(x-8,y-20);cx.lineTo(x+8,y-20);cx.lineTo(x+14,y-12);cx.lineTo(x+14,y);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#8aa0c8';cx.textAlign='center';cx.fillText('10',x,y-7);continue}
+  const done=(i===0&&S.done),isCur=i===cur;
+  if(done){const g=cx.createRadialGradient(x,y,2,x,y,17);g.addColorStop(0,'rgba(255,200,90,.55)');g.addColorStop(1,'rgba(255,200,90,0)');cx.fillStyle=g;cx.fillRect(x-18,y-18,36,36);cx.fillStyle='#ffd88a';cx.strokeStyle='#fffadc';cx.beginPath();cx.arc(x,y,8,0,6.29);cx.fill();cx.stroke();cx.strokeStyle='#784610';cx.lineWidth=2;cx.beginPath();cx.moveTo(x-4,y);cx.lineTo(x-1,y+3);cx.lineTo(x+4,y-3);cx.stroke();cx.lineWidth=1}
+  else if(isCur){const pr=15+Math.sin(t*3)*2;const g=cx.createRadialGradient(x,y,4,x,y,pr+8);g.addColorStop(0,'rgba(140,200,255,.7)');g.addColorStop(1,'rgba(140,200,255,0)');cx.fillStyle='#08101e';cx.beginPath();cx.arc(x,y,14,0,6.29);cx.fill();cx.fillStyle=g;cx.fillRect(x-pr-8,y-pr-8,2*pr+16,2*pr+16);cx.fillStyle='#f0faff';cx.strokeStyle='#fff';cx.beginPath();cx.arc(x,y,10,0,6.29);cx.fill();cx.stroke();cx.strokeStyle='#c8e6ff';cx.beginPath();cx.arc(x,y,13+Math.sin(t*3)*1.2,0,6.29);cx.stroke();cx.fillStyle='#141e3c';cx.beginPath();cx.moveTo(x-3,y-4);cx.lineTo(x+4,y);cx.lineTo(x-3,y+4);cx.fill()}
+  else{cx.fillStyle='#263452';cx.strokeStyle='#5064a0';cx.beginPath();cx.arc(x,y,7,0,6.29);cx.fill();cx.stroke();cx.fillStyle='#5a6a8c';cx.fillRect(x-2,y-1,5,4);cx.strokeStyle='#5a6a8c';cx.beginPath();cx.arc(x+.5,y-2,2,3.14,6.28);cx.stroke()}
+  // label
+  const lab=(i+1)+' '+(i<3?NAMES[i]:'???');const w=cx.measureText(lab).width;let tx;
+  if(i===0)tx=x-16-w;else tx=x>=250?x+14:x-14-w;tx=Math.max(3,Math.min(tx,W-w-6));
+  cx.fillStyle='rgba(2,4,10,.92)';cx.fillRect(tx-2,y-6,w+4,11);cx.textAlign='left';
+  cx.fillStyle=done?'#ffe6aa':isCur||hover===i?'#fff':'#6e7ea0';cx.fillText(lab,tx,y+3)}
+ // HUD
+ cx.fillStyle='#02040a';cx.fillRect(0,0,W,12);cx.textAlign='left';cx.font='bold 8px monospace';cx.fillStyle='#bed7f5';cx.fillText('YEEZUS',6,9);
+ cx.strokeStyle='#5a78aa';cx.strokeRect(60.5,4.5,140,4);cx.fillStyle='#ffd88a';cx.fillRect(61,5,S.done?14:0,3);
+ cx.fillStyle='#ffd88a';cx.fillText((S.done?1:0)+' / 10',206,9);
+ const btn=(r,l,hot)=>{cx.fillStyle=hot?'#16284a':'#02040a';cx.fillRect(r[0],r[1],r[2],r[3]);cx.strokeStyle='#789acc';cx.strokeRect(r[0]+.5,r[1]+.5,r[2]-1,r[3]-1);cx.fillStyle='#bed7f5';cx.fillText(l,r[0]+4,r[1]+9)};
+ btn(HUDB.upload,'UPLOAD SONGS  '+(songReady?1:0)+'/10',false);btn(HUDB.keys,'KEYS',false);
+ cx.fillStyle='#02040a';cx.fillRect(6,252,164,14);cx.strokeStyle='#789acc';cx.strokeRect(6.5,252.5,163,13);cx.fillStyle='#fff';cx.fillText(cur===0?'PLAY: 1 ON SIGHT   [ENTER]':'REPLAY: 1 ON SIGHT   [ENTER]',10,262);
+ if(mapMsgT>0){const m=mapMsg;const w=cx.measureText(m).width+16;cx.fillStyle='rgba(2,4,10,.9)';cx.fillRect(W/2-w/2,226,w,16);cx.strokeStyle='#ffd88a';cx.strokeRect(W/2-w/2+.5,226.5,w-1,15);cx.fillStyle='#ffe6aa';cx.textAlign='center';cx.fillText(m,W/2,237)}
+ cx.textAlign='left'}
 function loop(now){const dt=Math.min(.05,Math.max(0,(now-lastNow)/1000));lastNow=now;
- try{if(mode==='play'){update(dt);if(mode==='play'||mode==='res')render()}else if(mode==='pause'){}else if(mode==='res'){}else idleRender()}catch(e){console.error(e)}
+ try{if(mode==='play'){update(dt);if(mode==='play'||mode==='res')render()}else if(mode==='pause'){}else if(mode==='res'){}else mapRender()}catch(e){console.error(e)}
  requestAnimationFrame(loop)}
 window.__game={get T(){return T},get mode(){return mode},get deaths(){return deaths},get score(){return score},seek(t){audio.currentTime=t},get py(){return py},get pvy(){return pvy},get passed(){return passedCount()},get n(){return gates.length},get gates(){return gates},hold(v){setKey(v)}};
 lastNow=performance.now();requestAnimationFrame(loop);
