@@ -3,8 +3,9 @@
 <meta name="claude:search" content="A 2D pixel-art rhythm flyer set to a song you upload. The hero is a bundle of lines of light that auto-flies forward on the beat; tap to hop, hold to float, release to dive through jagged shard gates, and strike enemies with a second key. The scene starts as a red oscilloscope, melts into a colorful heavens with lightning, and ends with a solid beam through rings. Resembles Geometry Dash or Thumper.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
+@font-face{font-family:'Silk';src:url(data:font/woff;base64,__FONT__) format('woff');font-display:block}
 :root{--bg:#07040c;--red:#ff4a38;--gold:#ffd88a;--ink:#f4ece4}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Silk',ui-monospace,monospace;overflow:hidden;-webkit-font-smoothing:none;font-smooth:never;text-rendering:optimizeSpeed}
 #wrap{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
 #stage{container-type:inline-size;position:relative;aspect-ratio:16/9;width:min(100vw,177.78vh);max-height:100vh}
 canvas{width:100%;height:100%;image-rendering:pixelated;display:block;background:#000}
@@ -12,35 +13,35 @@ canvas{width:100%;height:100%;image-rendering:pixelated;display:block;background
 .ov.on{display:flex}
 h1{margin:0;font-size:clamp(20px,5vw,52px);letter-spacing:.18em;color:var(--red);text-shadow:0 0 18px #ff2a1a}
 h2{margin:0;font-size:clamp(11px,1.5vw,16px);letter-spacing:.3em;color:var(--gold);font-weight:400}
-button,label.btn{font:inherit;color:var(--ink);background:#150a1c;border:2px solid var(--red);padding:.55em 1.1em;cursor:pointer;font-size:clamp(11px,1.5vw,15px);letter-spacing:.1em}
+button,label.btn{font:inherit;color:var(--ink);background:#150a1c;border:0;border-radius:0;padding:.7em 1.2em;cursor:pointer;font-size:clamp(10px,1.4vw,15px);letter-spacing:.08em;box-shadow:0 0 0 2px var(--red),inset -3px -3px 0 rgba(0,0,0,.55),inset 3px 3px 0 rgba(255,255,255,.14),4px 4px 0 2px #000;margin:2px 4px 4px 2px}
+button:active,label.btn:active{transform:translate(2px,2px);box-shadow:0 0 0 2px var(--red),inset 3px 3px 0 rgba(0,0,0,.55),2px 2px 0 2px #000}
 button:hover,label.btn:hover{background:var(--red);color:#000}button.sel{background:var(--red);color:#000}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:clamp(10px,1.3vw,14px)}
 .dim{opacity:.7;font-size:clamp(10px,1.2vw,13px);max-width:60ch;line-height:1.5}
-input[type=number]{font:inherit;width:6.5em;background:#150a1c;color:var(--ink);border:2px solid #7a2a2a;padding:.3em}
+input[type=number]{font:inherit;width:6.5em;background:#150a1c;color:var(--ink);border:0;border-radius:0;box-shadow:0 0 0 2px #7a2a2a,inset 2px 2px 0 #000;padding:.4em}
 #card{background:#e9d9ae;color:#3a2410;border:4px solid #7a4a1a;padding:2% 4%;box-shadow:0 0 40px #000;min-width:50%}
 #card h1{color:#7a1a0a;text-shadow:none;font-size:clamp(16px,3.4vw,34px)}
 #stars{font-size:clamp(24px,5vw,50px);color:#d8901a;letter-spacing:.2em}#grade{font-size:clamp(34px,8vw,84px);color:#7a1a0a;font-weight:700;line-height:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.cdstage{position:relative;width:96cqw;height:33cqw;perspective:90cqw;perspective-origin:50% 40%}
-.cd{position:absolute;left:50%;top:50%;width:23cqw;height:23cqw;margin:-11.5cqw 0 0 -11.5cqw;border-radius:50%;cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s,filter .4s;box-shadow:0 0 2.6cqw rgba(110,160,255,.22)}
-.cd.on{box-shadow:0 0 3.6cqw rgba(255,216,138,.6)}
-.cd .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#b8c4e0,#f4f8ff,#8aa0d0,#d8c8ff,#9be0ff,#f4f8ff,#b8c4e0,#fff0d8,#9fb0d8,#b8c4e0);-webkit-mask:radial-gradient(circle,transparent 0 5.5%,#000 5.8%);mask:radial-gradient(circle,transparent 0 5.5%,#000 5.8%);filter:saturate(.7) brightness(.82)}
-.cd.on .ring{animation:cdspin 5s linear infinite;filter:saturate(1.15) brightness(1)}
-.cd .lab{position:absolute;left:23%;top:23%;width:54%;height:54%;border-radius:50%;background:radial-gradient(circle,#06091a 0 10%,#1c2648 11% 100%);box-shadow:inset 0 0 0 .3cqw rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#dfeaff;font-weight:700;padding-top:9%}
-.cd .lab .n{font-size:calc(100cqw*20/480);line-height:1;color:#fff}.cd .lab .t{font-size:calc(100cqw*5.4/480);letter-spacing:.06em;margin-top:.5em;max-width:92%;line-height:1.25;color:#9bb4e8}
+.cdstage{position:relative;width:96cqw;height:33cqw}
+.cd{position:absolute;left:50%;top:50%;width:23cqw;height:23cqw;margin:-11.5cqw 0 0 -11.5cqw;cursor:pointer;transition:transform .35s steps(5),opacity .3s steps(3)}
+.cd canvas{width:100%;height:100%;image-rendering:pixelated;display:block;background:none}
+.cd .lab{position:absolute;inset:0;text-align:center;color:#dfeaff;pointer-events:none}
+.cd .lab .n{position:absolute;left:0;right:0;top:23%;font-size:calc(100cqw*14/480);line-height:1;color:#fff;text-shadow:2px 2px 0 #000}.cd .lab .t{position:absolute;left:24%;right:24%;top:63%;font-size:calc(100cqw*4.4/480);letter-spacing:.03em;line-height:1.3;color:#9bb4e8;text-shadow:1px 1px 0 #000}
 .cd.on .lab .t{color:#ffe6aa}
-@keyframes cdspin{to{transform:rotate(360deg)}}
-.cdinfo{text-align:center;font-size:calc(100cqw*9/480)}#cdtitle{font-size:calc(100cqw*14/480);letter-spacing:.14em;color:#fff;font-weight:700}#cdstat{margin-top:.3em}
-#cds{background:rgba(3,6,16,.94);gap:1.4cqw}
-#ml{position:absolute;inset:0;pointer-events:none;display:none;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:calc(100cqw*8.4/480);color:#bed7f5}
+.cd .sticker{position:absolute;right:2%;bottom:6%;display:none;background:#ffd88a;color:#3a2410;font-size:calc(100cqw*5/480);padding:.45em .7em;box-shadow:0 0 0 2px #3a2410,3px 3px 0 2px #000;transform:rotate(-8deg);letter-spacing:.06em}
+.cd.on .sticker{display:block}
+.cdinfo{text-align:center;font-size:calc(100cqw*8/480)}#cdtitle{font-size:calc(100cqw*14/480);letter-spacing:.14em;color:#fff;text-shadow:3px 3px 0 #000}#cdstat{margin-top:.6em}
+#cds{background:rgba(3,6,16,.95) conic-gradient(#0000 25%,rgba(80,110,180,.07) 0 50%,#0000 0 75%,rgba(80,110,180,.07) 0) 0 0/6px 6px;gap:1.4cqw}
+#ml{position:absolute;inset:0;pointer-events:none;display:none;font-family:'Silk',monospace;font-weight:400;font-size:calc(100cqw*8/480);color:#bed7f5}
 #ml.on{display:block}#ml>*{position:absolute;white-space:nowrap}
-.lb{background:rgba(2,4,10,.92);padding:.12em .4em;line-height:1.25;transform:translateY(-50%);color:#6e7ea0;letter-spacing:.04em}.lb.cur{color:#fff}.lb.done{color:#ffe6aa}
+.lb{background:rgba(2,4,10,.94);padding:.2em .5em;line-height:1.2;transform:translateY(-50%);color:#6e7ea0;letter-spacing:.05em;box-shadow:0 0 0 1px rgba(120,150,200,.35)}.lb.cur{color:#fff}.lb.done{color:#ffe6aa}
 #ml .bar{left:0;top:0;width:100%;height:4.6%;background:#02040a;display:flex;align-items:center;gap:1.6em;padding:0 1.3%}
-#ml .pb{display:inline-block;width:29cqw;height:.55em;border:1px solid #5a78aa;position:relative}#ml .pb i{position:absolute;left:0;top:0;bottom:0;background:#ffd88a}
+#ml .pb{display:inline-block;width:29cqw;height:.7em;box-shadow:0 0 0 1px #5a78aa;position:relative;background:repeating-linear-gradient(90deg,#0a1226 0 .45cqw,#050a18 .45cqw .9cqw)}#ml .pb i{position:absolute;left:0;top:0;bottom:0;background:#ffd88a}
 #ml .gold{color:#ffd88a}
-#ml button.mb{pointer-events:auto;font:inherit;font-size:1em;letter-spacing:.06em;color:#bed7f5;background:#02040a;border:1px solid #789acc;padding:.18em .7em;cursor:pointer}#ml button.mb:hover{background:#16284a;color:#fff}
+#ml button.mb{pointer-events:auto;font:inherit;font-size:1em;letter-spacing:.06em;color:#bed7f5;background:#02040a;border:0;margin:0;padding:.3em .8em;cursor:pointer;box-shadow:0 0 0 1px #789acc,inset -2px -2px 0 #000,inset 2px 2px 0 rgba(255,255,255,.12)}#ml button.mb:hover{background:#16284a;color:#fff}
 #ml .push{margin-left:auto}
-#ml .msg{left:50%;top:83%;transform:translateX(-50%);background:rgba(2,4,10,.92);border:1px solid #ffd88a;color:#ffe6aa;padding:.3em .9em;display:none}
+#ml .msg{left:50%;top:83%;transform:translateX(-50%);background:rgba(2,4,10,.94);box-shadow:0 0 0 1px #ffd88a,3px 3px 0 1px #000;color:#ffe6aa;padding:.3em .9em;display:none}
 </style></head><body><div id="wrap"><div id="stage"><canvas id="c" width="480" height="270"></canvas><div id="ml"></div>
 <div class="ov" id="menu">
  <h2>YEEZUS &middot; CHAPTER 1</h2><h1>ON SIGHT</h1>
@@ -55,7 +56,7 @@ input[type=number]{font:inherit;width:6.5em;background:#150a1c;color:var(--ink);
 <div class="ov" id="cds"><h2>YEEZUS &middot; UPLOAD SONGS</h2>
  <div class="cdstage" id="cdstage"></div>
  <div class="cdinfo"><div id="cdtitle"></div><div id="cdstat" class="dim"></div></div>
- <div class="row"><button id="cdprev">&#9664;</button><label class="btn" for="cdfile" id="cdup">UPLOAD</label><input type="file" id="cdfile" accept="audio/*" hidden><button id="cdrem">REMOVE</button><button id="cdnext">&#9654;</button></div>
+ <div class="row"><button id="cdprev">&lt;</button><label class="btn" for="cdfile" id="cdup">UPLOAD</label><input type="file" id="cdfile" accept="audio/*" hidden><button id="cdrem">REMOVE</button><button id="cdnext">&gt;</button></div>
  <div class="row"><button id="cdclose">BACK TO MAP</button></div>
  <div class="dim">your mp3s stay in this browser only and are never uploaded anywhere</div></div>
 <div class="ov" id="pause"><h1>PAUSED</h1><div class="row"><button id="resume">RESUME</button><button id="quit">MENU</button></div></div>
@@ -103,12 +104,26 @@ $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;idbPut(f,0);setTra
 for(let i=0;i<10;i++)idbGet(i).then(b=>{if(b)setTrack(i,b,'saved file')});
 
 // ---------- CD carousel (upload songs) ----------
-const cdst=$('cdstage');const cds=[];
-for(let i=0;i<10;i++){const d=document.createElement('div');d.className='cd';d.innerHTML='<b class="ring"></b><i class="lab"><span class="n">'+(i+1)+'</span><span class="t">'+TRACKS[i]+'</span></i>';d.onclick=()=>{cdIdx=i;cdUpdate()};cdst.appendChild(d);cds.push(d)}
+const cdst=$('cdstage');const cds=[],cvs=[];const CDR=44;
+function drawCD(c,i,ang,loaded){const g=c.getContext('2d');g.clearRect(0,0,CDR,CDR);const m=CDR/2,R=CDR/2-1,B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+ const pal=loaded?['#ffe9b0','#fff6dc','#ffc864','#ffd88a','#ff9ec8','#9be0ff','#c8b4ff','#fff6dc']:['#8896b8','#c4d0ec','#6a7aa0','#aab8d8','#8a9ad0','#7fb0cc','#a698d8','#c4d0ec'];
+ for(let y=0;y<CDR;y++)for(let x=0;x<CDR;x++){const dx=x+.5-m,dy=y+.5-m,r=Math.hypot(dx,dy);if(r>R)continue;
+  if(r>R-1){g.fillStyle='#06091a';g.fillRect(x,y,1,1);continue}
+  if(r<3.2){g.fillStyle='#03050f';g.fillRect(x,y,1,1);continue}
+  if(r<4.4){g.fillStyle='#e8f0ff';g.fillRect(x,y,1,1);continue}   // hub ring
+  if(r<R*.56){g.fillStyle=r>R*.54?'#4a5a8c':'#1c2648';g.fillRect(x,y,1,1);continue}  // label disc
+  const a=(Math.atan2(dy,dx)+6.2832+ang)%6.2832,k=a/6.2832*pal.length,i0=Math.floor(k),f=k-i0;
+  const v=(f+(1-r/R)*.15>B[y%4][x%4]*.9+.05)?(i0+1)%pal.length:i0%pal.length;g.fillStyle=pal[v];g.fillRect(x,y,1,1)}
+ // pixel glint
+ g.fillStyle='#fff';g.fillRect(Math.round(m-R*.62),Math.round(m-R*.62),2,2);g.fillRect(Math.round(m-R*.62)+3,Math.round(m-R*.62)-1,1,1)}
+for(let i=0;i<10;i++){const d=document.createElement('div');d.className='cd';const c=document.createElement('canvas');c.width=c.height=CDR;d.appendChild(c);
+ d.insertAdjacentHTML('beforeend','<i class="lab"><span class="n">'+(i+1)+'</span><span class="t">'+TRACKS[i]+'</span></i><span class="sticker">LOADED</span>');
+ d.onclick=()=>{cdIdx=i;cdUpdate()};cdst.appendChild(d);cds.push(d);cvs.push(c);drawCD(c,i,0,false)}
+let cdTick=0;setInterval(()=>{if(!cdOpen())return;cdTick++;cvs.forEach((c,i)=>{if(Math.abs(i-cdIdx)<=3)drawCD(c,i,tinfo[i]?cdTick*.55:0,!!tinfo[i])})},130);
 function cdUpdate(){
  cds.forEach((d,i)=>{const o=i-cdIdx,a=Math.abs(o);d.classList.toggle('on',!!tinfo[i]);
-  d.style.transform='translateX('+(o*15)+'cqw) translateZ('+(-a*7)+'cqw) rotateY('+(-Math.sign(o)*Math.min(a,2)*34)+'deg) scale('+(a===0?1.12:1)+')';
-  d.style.opacity=a>3?0:1-a*.2;d.style.pointerEvents=a>3?'none':'auto';d.style.zIndex=20-a;d.style.filter=a?'brightness('+(1-a*.14)+')':'none'});
+  d.style.transform='translateX('+(o*15)+'cqw) scale('+(a===0?1.12:a===1?.82:a===2?.62:.5)+')';
+  d.style.opacity=a>3?0:1-a*.18;d.style.pointerEvents=a>3?'none':'auto';d.style.zIndex=20-a;d.style.filter=a?'brightness('+(1-a*.15)+')':'none';drawCD(cvs[i],i,tinfo[i]?cdTick*.55:0,!!tinfo[i])});
  const t=tinfo[cdIdx];$('cdtitle').textContent=(cdIdx+1)+'  '+TRACKS[cdIdx];
  $('cdstat').textContent=t?('loaded: '+t.name+(t.dur?' ('+Math.floor(t.dur/60)+':'+String(Math.round(t.dur%60)).padStart(2,'0')+')':'')+(cdIdx===0&&t.dur&&Math.abs(t.dur-DATA.dur)>3?' - length differs from On Sight, timing may be off':'')):(cdIdx>0?'no file yet - upload it now; this level is not built yet, so it will just wait here':'no file yet - upload the On Sight mp3');
  $('cdup').textContent=t?'REPLACE':'UPLOAD';$('cdrem').style.display=t?'':'none';
