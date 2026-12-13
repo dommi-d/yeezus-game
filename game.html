@@ -105,27 +105,27 @@ $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;idbPut(f,0);setTra
 for(let i=0;i<10;i++)idbGet(i).then(b=>{if(b)setTrack(i,b,'saved file')});
 
 // ---------- CD carousel (upload songs) ----------
-const cdst=$('cdstage');const cds=[],cvs=[];const CDR=44;
-function drawCD(c,part,loaded){const g=c.getContext('2d');g.clearRect(0,0,CDR,CDR);const m=CDR/2,R=CDR/2-1,B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+const cdst=$('cdstage');const cds=[],cvs=[];const CDR=76;
+function drawCD(c,loaded){const g=c.getContext('2d');g.clearRect(0,0,CDR,CDR);const m=CDR/2,R=CDR/2-1,sc=CDR/44,B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
  const pal=loaded?['#f2f5fa','#ffffff','#b4bccb','#dfe4ee','#9aa3b6','#e8ecf4','#c4ccda','#ffffff']:['#8e96a6','#c2c8d4','#6e7686','#a8afbc','#7e8696','#b4bac6','#9aa2b0','#c2c8d4'];
- for(let y=0;y<CDR;y++)for(let x=0;x<CDR;x++){const dx=x+.5-m,dy=y+.5-m,r=Math.hypot(dx,dy);if(r>R)continue;const core=r<R*.56;
-  if(part==='core'&&!core)continue;if(part==='ring'&&core)continue;
-  if(r>R-1){g.fillStyle='#06091a';g.fillRect(x,y,1,1);continue}
-  if(r<3.2){g.fillStyle='#03050f';g.fillRect(x,y,1,1);continue}
-  if(r<4.4){g.fillStyle='#e8f0ff';g.fillRect(x,y,1,1);continue}
-  if(core){g.fillStyle=r>R*.54?'#4a5a8c':'#1c2648';g.fillRect(x,y,1,1);continue}
-  const a=(Math.atan2(dy,dx)+6.2832)%6.2832,k=a/6.2832*pal.length,i0=Math.floor(k),f=k-i0;
+ for(let y=0;y<CDR;y++)for(let x=0;x<CDR;x++){const dx=x+.5-m,dy=y+.5-m,r=Math.hypot(dx,dy),a=(Math.atan2(dy,dx)+6.2832)%6.2832;if(r>R)continue;
+  if(r>R-1.2){g.fillStyle='#06091a';g.fillRect(x,y,1,1);continue}
+  if(r<3.2*sc){g.fillStyle='#03050f';g.fillRect(x,y,1,1);continue}
+  if(r<4.4*sc){g.fillStyle='#e8f0ff';g.fillRect(x,y,1,1);continue}
+  if(r<R*.56){ // label disc: dark, with two pale notches + a dithered sweep so the turning reads
+   let col=r>R*.54?'#4a5a8c':'#1c2648';const near=(Math.min(Math.abs(a-1.0),Math.abs(a-4.14))<.1)&&r>R*.42&&r<R*.5;if(near)col='#5a6ca4';
+   if(!near&&r>R*.3&&a>2.2&&a<2.9&&((x+y)&1)===0)col='#26325c';g.fillStyle=col;g.fillRect(x,y,1,1);continue}
+  const k=a/6.2832*pal.length,i0=Math.floor(k),f=k-i0;
   const v=(f+(1-r/R)*.15>B[y%4][x%4]*.9+.05)?(i0+1)%pal.length:i0%pal.length;g.fillStyle=pal[v];g.fillRect(x,y,1,1)}
- if(part==='ring'){g.fillStyle='#fff';g.fillRect(Math.round(m-R*.62),Math.round(m-R*.62),2,2);g.fillRect(Math.round(m-R*.62)+3,Math.round(m-R*.62)-1,1,1)}}
+ g.fillStyle='#fff';g.fillRect(Math.round(m-R*.62),Math.round(m-R*.62),3,3);g.fillRect(Math.round(m-R*.62)+5,Math.round(m-R*.62)-1,2,2)}
 for(let i=0;i<10;i++){const d=document.createElement('div');d.className='cd';
  const w=document.createElement('div');w.className='cv';const c=document.createElement('canvas');c.width=c.height=CDR;w.appendChild(c);d.appendChild(w);
- const k=document.createElement('div');k.className='core';const c2=document.createElement('canvas');c2.width=c2.height=CDR;k.appendChild(c2);d.appendChild(k);
  d.insertAdjacentHTML('beforeend','<i class="lab"><span class="n">'+(i+1)+'</span><span class="t">'+TRACKS[i]+'</span></i>');
- d.onclick=()=>{cdIdx=i;cdUpdate()};cdst.appendChild(d);cds.push(d);cvs.push(c);drawCD(c,'ring',false);drawCD(c2,'core',false)}
+ d.onclick=()=>{cdIdx=i;cdUpdate()};cdst.appendChild(d);cds.push(d);cvs.push(c);drawCD(c,false)}
 function cdUpdate(){
  cds.forEach((d,i)=>{const o=i-cdIdx,a=Math.abs(o);d.classList.toggle('on',!!tinfo[i]);
   d.style.transform='translateX('+(o*15)+'cqw) translateZ('+(-a*7)+'cqw) rotateY('+(-Math.sign(o)*Math.min(a,2)*34)+'deg) scale('+(a===0?1.12:1)+')';
-  d.style.opacity=a>3?0:1-a*.18;d.style.pointerEvents=a>3?'none':'auto';d.style.zIndex=20-a;d.style.filter=a?'brightness('+(1-a*.15)+')':'none';const L=!!tinfo[i];if(cvs[i]._L!==L){cvs[i]._L=L;drawCD(cvs[i],'ring',L)}});
+  d.style.opacity=a>3?0:1-a*.18;d.style.pointerEvents=a>3?'none':'auto';d.style.zIndex=20-a;d.style.filter=a?'brightness('+(1-a*.15)+')':'none';const L=!!tinfo[i];if(cvs[i]._L!==L){cvs[i]._L=L;drawCD(cvs[i],L)}});
  const t=tinfo[cdIdx];$('cdtitle').textContent=(cdIdx+1)+'  '+TRACKS[cdIdx];
  $('cdstat').textContent=t?('loaded: '+t.name+(t.dur?' ('+Math.floor(t.dur/60)+':'+String(Math.round(t.dur%60)).padStart(2,'0')+')':'')+(cdIdx===0&&t.dur&&Math.abs(t.dur-DATA.dur)>3?' - length differs from On Sight, timing may be off':'')):(cdIdx>0?'no file yet - upload it now; this level is not built yet, so it will just wait here':'no file yet - upload the On Sight mp3');
  $('cdup').textContent=t?'REPLACE':'UPLOAD';$('cdrem').style.display=t?'':'none';
