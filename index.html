@@ -21,6 +21,17 @@ input[type=number]{font:inherit;width:6.5em;background:#150a1c;color:var(--ink);
 #card h1{color:#7a1a0a;text-shadow:none;font-size:clamp(16px,3.4vw,34px)}
 #stars{font-size:clamp(24px,5vw,50px);color:#d8901a;letter-spacing:.2em}#grade{font-size:clamp(34px,8vw,84px);color:#7a1a0a;font-weight:700;line-height:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.cdstage{position:relative;width:96cqw;height:33cqw;perspective:90cqw;perspective-origin:50% 40%}
+.cd{position:absolute;left:50%;top:50%;width:23cqw;height:23cqw;margin:-11.5cqw 0 0 -11.5cqw;border-radius:50%;cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s,filter .4s;box-shadow:0 0 2.6cqw rgba(110,160,255,.22)}
+.cd.on{box-shadow:0 0 3.6cqw rgba(255,216,138,.6)}
+.cd .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#b8c4e0,#f4f8ff,#8aa0d0,#d8c8ff,#9be0ff,#f4f8ff,#b8c4e0,#fff0d8,#9fb0d8,#b8c4e0);-webkit-mask:radial-gradient(circle,transparent 0 5.5%,#000 5.8%);mask:radial-gradient(circle,transparent 0 5.5%,#000 5.8%);filter:saturate(.7) brightness(.82)}
+.cd.on .ring{animation:cdspin 5s linear infinite;filter:saturate(1.15) brightness(1)}
+.cd .lab{position:absolute;left:23%;top:23%;width:54%;height:54%;border-radius:50%;background:radial-gradient(circle,#06091a 0 10%,#1c2648 11% 100%);box-shadow:inset 0 0 0 .3cqw rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#dfeaff;font-weight:700;padding-top:9%}
+.cd .lab .n{font-size:calc(100cqw*20/480);line-height:1;color:#fff}.cd .lab .t{font-size:calc(100cqw*5.4/480);letter-spacing:.06em;margin-top:.5em;max-width:92%;line-height:1.25;color:#9bb4e8}
+.cd.on .lab .t{color:#ffe6aa}
+@keyframes cdspin{to{transform:rotate(360deg)}}
+.cdinfo{text-align:center;font-size:calc(100cqw*9/480)}#cdtitle{font-size:calc(100cqw*14/480);letter-spacing:.14em;color:#fff;font-weight:700}#cdstat{margin-top:.3em}
+#cds{background:rgba(3,6,16,.94);gap:1.4cqw}
 #ml{position:absolute;inset:0;pointer-events:none;display:none;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:calc(100cqw*8.4/480);color:#bed7f5}
 #ml.on{display:block}#ml>*{position:absolute;white-space:nowrap}
 .lb{background:rgba(2,4,10,.92);padding:.12em .4em;line-height:1.25;transform:translateY(-50%);color:#6e7ea0;letter-spacing:.04em}.lb.cur{color:#fff}.lb.done{color:#ffe6aa}
@@ -33,7 +44,7 @@ input[type=number]{font:inherit;width:6.5em;background:#150a1c;color:var(--ink);
 </style></head><body><div id="wrap"><div id="stage"><canvas id="c" width="480" height="270"></canvas><div id="ml"></div>
 <div class="ov" id="menu">
  <h2>YEEZUS &middot; CHAPTER 1</h2><h1>ON SIGHT</h1>
- <div class="row"><label class="btn" for="file">UPLOAD SONG (mp3)</label><input type="file" id="file" accept="audio/*" hidden><span id="songst">no song loaded</span></div>
+ <div class="row"><label class="btn" for="file">UPLOAD SONG (mp3)</label><input type="file" id="file" accept="audio/*" hidden><span id="songst">no song loaded</span><button id="alltracks">ALL 10 TRACKS</button></div>
  <div class="row">DIFFICULTY <button data-d="easy">EASY</button><button data-d="normal">NORMAL</button><button data-d="hard">HARD</button></div>
  <div class="row">MODE <button data-m="checkpoint">CHECKPOINTS</button><button data-m="full">FULL RUN</button></div>
  <div class="row">JUMP KEY <button id="kU">SPACE</button> <span class="dim">click, then press a key</span></div>
@@ -41,6 +52,12 @@ input[type=number]{font:inherit;width:6.5em;background:#150a1c;color:var(--ink);
  <div class="row"><button id="play" style="font-size:1.3em">PLAY</button><button id="closep">BACK TO MAP</button></div>
  <div class="dim" style="text-align:left;max-width:54ch"><b style="color:var(--gold)">HOW TO PLAY</b><br>You fly forward on the beat and steer with one key. <b>Tap</b> to hop, <b>hold</b> to float, <b>let go</b> to dive.<br>Fly through the <b>gap between each pair of gems and shards</b>. Touch one and you crash. Every few gates you clear adds a color to your trail. Touch: tap the screen. Esc = pause.<br><b>Checkpoints</b> restarts you at the last section. <b>Full run</b> restarts the whole song.</div>
 </div>
+<div class="ov" id="cds"><h2>YEEZUS &middot; UPLOAD SONGS</h2>
+ <div class="cdstage" id="cdstage"></div>
+ <div class="cdinfo"><div id="cdtitle"></div><div id="cdstat" class="dim"></div></div>
+ <div class="row"><button id="cdprev">&#9664;</button><label class="btn" for="cdfile" id="cdup">UPLOAD</label><input type="file" id="cdfile" accept="audio/*" hidden><button id="cdrem">REMOVE</button><button id="cdnext">&#9654;</button></div>
+ <div class="row"><button id="cdclose">BACK TO MAP</button></div>
+ <div class="dim">your mp3s stay in this browser only and are never uploaded anywhere</div></div>
 <div class="ov" id="pause"><h1>PAUSED</h1><div class="row"><button id="resume">RESUME</button><button id="quit">MENU</button></div></div>
 <div class="ov" id="res"><div id="card"><h2 style="color:#7a4a1a">LEVEL COMPLETE</h2><h1>ON SIGHT</h1><div id="stars"></div><div id="grade"></div><div id="stat" class="dim" style="color:#3a2410;margin:8px auto"></div><div class="row"><button id="again">AGAIN</button><button id="back">MENU</button></div></div></div>
 </div></div>
@@ -70,13 +87,41 @@ ui();
 // ---------- song storage ----------
 let audio=new Audio(),songReady=false,actx=null,an=null,wave=new Uint8Array(512);
 function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('onsight',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}catch(e){rej()}})}
-async function idbPut(b){try{const d=await idb();d.transaction('s','readwrite').objectStore('s').put(b,'song')}catch(e){}}
-async function idbGet(){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('s').objectStore('s').get('song');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+const tkey=i=>i===0?'song':'song'+i;
+async function idbPut(b,i=0){try{const d=await idb();d.transaction('s','readwrite').objectStore('s').put(b,tkey(i))}catch(e){}}
+async function idbDel(i){try{const d=await idb();d.transaction('s','readwrite').objectStore('s').delete(tkey(i))}catch(e){}}
+async function idbGet(i=0){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('s').objectStore('s').get(tkey(i));q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
 function useBlob(b,name){audio=new Audio();audio.src=URL.createObjectURL(b);audio.preload='auto';audio.onloadedmetadata=()=>{songReady=true;$('songst').textContent='loaded: '+(name||'song')+' ('+audio.duration.toFixed(0)+'s)'+(Math.abs(audio.duration-DATA.dur)>3?' - length differs from On Sight, timing may be off':'')};audio.onended=()=>{if(mode==='play')finish()};srcNode=null}
 let srcNode=null;
 function hookAudio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(!srcNode){srcNode=actx.createMediaElementSource(audio);an=actx.createAnalyser();an.fftSize=1024;srcNode.connect(an);an.connect(actx.destination)}actx.resume&&actx.resume()}catch(e){an=null}}
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;useBlob(f,f.name);idbPut(f)};
-idbGet().then(b=>{if(b)useBlob(b,'saved song')});
+const TRACKS=['ON SIGHT','BLACK SKINHEAD','I AM A GOD','NEW SLAVES','HOLD MY LIQUOR',"I'M IN IT",'BLOOD ON THE LEAVES','GUILT TRIP','SEND IT UP','BOUND 2'];
+const tinfo=Array(10).fill(null);let cdIdx=0,pendingTrack=0;
+const upCount=()=>tinfo.filter(Boolean).length;
+function durOf(b){return new Promise(r=>{const a=new Audio(),u=URL.createObjectURL(b);a.preload='metadata';a.onloadedmetadata=()=>{r(a.duration);URL.revokeObjectURL(u)};a.onerror=()=>{r(null);URL.revokeObjectURL(u)};a.src=u})}
+async function setTrack(i,b,name){tinfo[i]={name:name||'saved file',dur:null};if(i===0)useBlob(b,name);cdUpdate();tinfo[i].dur=await durOf(b);cdUpdate()}
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;idbPut(f,0);setTrack(0,f,f.name)};
+for(let i=0;i<10;i++)idbGet(i).then(b=>{if(b)setTrack(i,b,'saved file')});
+
+// ---------- CD carousel (upload songs) ----------
+const cdst=$('cdstage');const cds=[];
+for(let i=0;i<10;i++){const d=document.createElement('div');d.className='cd';d.innerHTML='<b class="ring"></b><i class="lab"><span class="n">'+(i+1)+'</span><span class="t">'+TRACKS[i]+'</span></i>';d.onclick=()=>{cdIdx=i;cdUpdate()};cdst.appendChild(d);cds.push(d)}
+function cdUpdate(){
+ cds.forEach((d,i)=>{const o=i-cdIdx,a=Math.abs(o);d.classList.toggle('on',!!tinfo[i]);
+  d.style.transform='translateX('+(o*15)+'cqw) translateZ('+(-a*7)+'cqw) rotateY('+(-Math.sign(o)*Math.min(a,2)*34)+'deg) scale('+(a===0?1.12:1)+')';
+  d.style.opacity=a>3?0:1-a*.2;d.style.pointerEvents=a>3?'none':'auto';d.style.zIndex=20-a;d.style.filter=a?'brightness('+(1-a*.14)+')':'none'});
+ const t=tinfo[cdIdx];$('cdtitle').textContent=(cdIdx+1)+'  '+TRACKS[cdIdx];
+ $('cdstat').textContent=t?('loaded: '+t.name+(t.dur?' ('+Math.floor(t.dur/60)+':'+String(Math.round(t.dur%60)).padStart(2,'0')+')':'')+(cdIdx===0&&t.dur&&Math.abs(t.dur-DATA.dur)>3?' - length differs from On Sight, timing may be off':'')):(cdIdx>0?'no file yet - upload it now; this level is not built yet, so it will just wait here':'no file yet - upload the On Sight mp3');
+ $('cdup').textContent=t?'REPLACE':'UPLOAD';$('cdrem').style.display=t?'':'none';
+ $('cdfile').dataset.i=cdIdx}
+function openCDs(){if(mode!=='menu')return;$('menu').classList.remove('on');$('cds').classList.add('on');cdUpdate()}
+const cdOpen=()=>$('cds').classList.contains('on');
+$('cdprev').onclick=()=>{cdIdx=(cdIdx+9)%10;cdUpdate()};$('cdnext').onclick=()=>{cdIdx=(cdIdx+1)%10;cdUpdate()};
+$('cdclose').onclick=()=>$('cds').classList.remove('on');
+$('cdfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=cdIdx;idbPut(f,i);setTrack(i,f,f.name)};
+$('cdrem').onclick=()=>{const i=cdIdx;idbDel(i);tinfo[i]=null;if(i===0){songReady=false;try{audio.pause()}catch(e){}audio=new Audio();srcNode=null;$('songst').textContent='no song loaded'}cdUpdate()};
+$('alltracks').onclick=openCDs;
+addEventListener('keydown',e=>{if(!cdOpen())return;if(e.code==='ArrowLeft'){cdIdx=(cdIdx+9)%10;cdUpdate();e.preventDefault()}else if(e.code==='ArrowRight'){cdIdx=(cdIdx+1)%10;cdUpdate();e.preventDefault()}else if(e.code==='Escape')$('cds').classList.remove('on')});
+cdUpdate();
 // ---------- level generation ----------
 const V=190,BND=190,cps=[15.55,19.57,75.1,119.5,130,151.2];let gates=[],rings=[],DUR=DATA.dur,SS=77.2,SE=91;
 const RAPID=148,UPR={easy:105,normal:130,hard:150},DNR=260;
@@ -127,7 +172,7 @@ function start(){
 function pauseGame(){mode='pause';audio.pause();$('pause').classList.add('on')}
 function resume(){$('pause').classList.remove('on');mode='play';audio.play().catch(()=>{});lastNow=performance.now()}
 function toMenu(){if(audio)audio.pause();mode='menu';['pause','res','menu'].forEach(i=>$(i).classList.remove('on'))}
-function openPanel(){if(mode!=='menu')return;$('menu').classList.add('on')}
+function openPanel(){if(mode!=='menu'||document.getElementById('cds').classList.contains('on'))return;$('menu').classList.add('on')}
 $('play').onclick=start;$('closep').onclick=()=>$('menu').classList.remove('on');$('resume').onclick=resume;$('quit').onclick=toMenu;$('again').onclick=start;$('back').onclick=toMenu;
 function finish(){mode='res';audio.pause();S.done=true;save();const tc=gates.length,pc=passedCount(),pct=tc?pc/tc:1,full=S.mode==='full';
  const grade=full?(pct>.97?'S':pct>.9?'A':'B'):(deaths<3?'A':deaths<8?'B':deaths<16?'C':'D');
@@ -289,20 +334,20 @@ const MAPPATH=catmull(NODES,14);
 const mapCur=()=>S.done?1:0;
 function mapHit(x,y){for(const k in HUDB){const r=HUDB[k];if(x>=r[0]-2&&x<=r[0]+r[2]+2&&y>=r[1]-2&&y<=r[1]+r[3]+2)return k}
  for(let i=0;i<9;i++){const [nx,ny]=NODES[i];if(Math.hypot(x-nx,y-ny)<=12)return i}return -1}
-function mapClick(x,y){const h=mapHit(x,y);if(h==='upload'||h==='keys'||h==='play'||h===0){openPanel();return}
+function mapClick(x,y){const h=mapHit(x,y);if(h===0){openPanel();return}
  if(h===1){mapMsg=S.done?'BLACK SKINHEAD: next level - not built yet':'finish ON SIGHT first';mapMsgT=2.2}
  else if(typeof h==='number'&&h>1){mapMsg='LOCKED';mapMsgT=1.2}}
 function mapPos(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
-cv.addEventListener('pointerdown',e=>{if(mode==='menu'&&!$('menu').classList.contains('on')){const[p,q]=mapPos(e);mapClick(p,q)}});
+cv.addEventListener('pointerdown',e=>{if(mode==='menu'&&!$('menu').classList.contains('on')&&!cdOpen()){const[p,q]=mapPos(e);mapClick(p,q)}});
 cv.addEventListener('pointermove',e=>{if(mode!=='menu')return;const[p,q]=mapPos(e);const h=mapHit(p,q);hover=typeof h==='number'?h:-1;cv.style.cursor=(h!==-1&&h!==undefined)?'pointer':'default'});
-addEventListener('keydown',e=>{if(mode==='menu'&&e.code==='Enter'&&!rebind)openPanel()});
+addEventListener('keydown',e=>{if(mode==='menu'&&e.code==='Enter'&&!rebind&&!cdOpen())openPanel()});
 
 // crisp DOM text layer for the map (the canvas is 480x270, so canvas text looks blurry)
 const ML=$('ml');let mlBuilt=false,mlKey='';const mlEls={};
 function buildML(){
  const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<span>YEEZUS</span><span class="pb"><i id="mlp"></i></span><span class="gold" id="mlc">0 / 10</span><button class="mb push" id="mlu"></button><button class="mb" id="mlk">KEYS</button>';ML.appendChild(bar);
  mlEls.u=bar.querySelector('#mlu');mlEls.k=bar.querySelector('#mlk');mlEls.p=bar.querySelector('#mlp');mlEls.c=bar.querySelector('#mlc');
- mlEls.u.onclick=mlEls.k.onclick=openPanel;
+ mlEls.u.onclick=openCDs;mlEls.k.onclick=openPanel;
  for(let i=0;i<9;i++){const d=document.createElement('div');d.className='lb';const[x,y]=NODES[i];d.style.top=(y/H*100)+'%';
   if(i===0||x<250)d.style.right=(100-(x-(i===0?16:14))/W*100)+'%';else d.style.left=((x+14)/W*100)+'%';ML.appendChild(d);mlEls['l'+i]=d}
  const d=document.createElement('div');d.className='lb';d.style.cssText='left:'+(30/W*100)+'%;top:'+((238-10)/H*100)+'%;transform:translate(-50%,-50%);background:none;color:#8aa0c8';d.textContent='10';ML.appendChild(d);
@@ -310,8 +355,8 @@ function buildML(){
  const m=document.createElement('div');m.className='msg';ML.appendChild(m);mlEls.m=m;mlBuilt=true}
 function mapDom(cur){
  if(!mlBuilt)buildML();
- const key=[S.done,songReady,hover,mapMsgT>0?mapMsg:'',cur].join('|');if(key===mlKey)return;mlKey=key;
- mlEls.u.textContent='UPLOAD SONGS  '+(songReady?1:0)+'/10';mlEls.c.textContent=(S.done?1:0)+' / 10';mlEls.p.style.width=(S.done?10:0)+'%';
+ const key=[S.done,upCount(),hover,mapMsgT>0?mapMsg:'',cur].join('|');if(key===mlKey)return;mlKey=key;
+ mlEls.u.textContent='UPLOAD SONGS  '+upCount()+'/10';mlEls.c.textContent=(S.done?1:0)+' / 10';mlEls.p.style.width=(S.done?10:0)+'%';
  for(let i=0;i<9;i++){const e=mlEls['l'+i];e.textContent=(i+1)+' '+(i<3?NAMES[i]:'???');e.className='lb'+(i===0&&S.done?' done':(i===cur||hover===i)?' cur':'')}
  mlEls.pl.textContent=(cur===0?'PLAY: 1 ON SIGHT   [ENTER]':'REPLAY: 1 ON SIGHT   [ENTER]');
  mlEls.m.style.display=mapMsgT>0?'block':'none';mlEls.m.textContent=mapMsg}
