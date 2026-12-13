@@ -362,9 +362,9 @@ addEventListener('keydown',e=>{if(mode==='menu'&&e.code==='Enter'&&!rebind&&!cdO
 // crisp DOM text layer for the map (the canvas is 480x270, so canvas text looks blurry)
 const ML=$('ml');let mlBuilt=false,mlKey='';const mlEls={};
 function buildML(){
- const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<span>YEEZUS</span><span class="pb"><i id="mlp"></i></span><span class="gold" id="mlc">0 / 10</span><button class="mb push" id="mlu"></button><button class="mb" id="mlk">KEYS</button>';ML.appendChild(bar);
- mlEls.u=bar.querySelector('#mlu');mlEls.k=bar.querySelector('#mlk');mlEls.p=bar.querySelector('#mlp');mlEls.c=bar.querySelector('#mlc');
- mlEls.u.onclick=openCDs;mlEls.k.onclick=openPanel;
+ const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<span>YEEZUS</span><span class="pb"><i id="mlp"></i></span><span class="gold" id="mlc">0 / 10</span><button class="mb push" id="mlu"></button>';ML.appendChild(bar);
+ mlEls.u=bar.querySelector('#mlu');mlEls.p=bar.querySelector('#mlp');mlEls.c=bar.querySelector('#mlc');
+ mlEls.u.onclick=openCDs;
  for(let i=0;i<9;i++){const d=document.createElement('div');d.className='lb';const[x,y]=NODES[i];d.style.top=(y/H*100)+'%';
   if(i===0||x<250)d.style.right=(100-(x-(i===0?16:14))/W*100)+'%';else d.style.left=((x+14)/W*100)+'%';ML.appendChild(d);mlEls['l'+i]=d}
  const d=document.createElement('div');d.className='lb';d.style.cssText='left:'+(30/W*100)+'%;top:'+((238-10)/H*100)+'%;transform:translate(-50%,-50%);background:none;color:#8aa0c8';d.textContent='10';ML.appendChild(d);
