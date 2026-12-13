@@ -23,13 +23,14 @@ input[type=number]{font:inherit;width:6.5em;background:#150a1c;color:var(--ink);
 #card h1{color:#7a1a0a;text-shadow:none;font-size:clamp(16px,3.4vw,34px)}
 #stars{font-size:clamp(24px,5vw,50px);color:#d8901a;letter-spacing:.2em}#grade{font-size:clamp(34px,8vw,84px);color:#7a1a0a;font-weight:700;line-height:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.cdstage{position:relative;width:96cqw;height:33cqw}
-.cd{position:absolute;left:50%;top:50%;width:23cqw;height:23cqw;margin:-11.5cqw 0 0 -11.5cqw;cursor:pointer;transition:transform .35s steps(5),opacity .3s steps(3)}
+.cdstage{position:relative;width:96cqw;height:33cqw;perspective:90cqw;perspective-origin:50% 40%}
+.cd{position:absolute;left:50%;top:50%;width:23cqw;height:23cqw;margin:-11.5cqw 0 0 -11.5cqw;cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s,filter .4s}
+.cd .cv,.cd .core{position:absolute;inset:0}.cd.on .cv{animation:cdspin 4s linear infinite}@keyframes cdspin{to{transform:rotate(360deg)}}
 .cd canvas{width:100%;height:100%;image-rendering:pixelated;display:block;background:none}
 .cd .lab{position:absolute;inset:0;text-align:center;color:#dfeaff;pointer-events:none}
 .cd .lab .n{position:absolute;left:0;right:0;top:23%;font-size:calc(100cqw*14/480);line-height:1;color:#fff;text-shadow:2px 2px 0 #000}.cd .lab .t{position:absolute;left:24%;right:24%;top:63%;font-size:calc(100cqw*4.4/480);letter-spacing:.03em;line-height:1.3;color:#9bb4e8;text-shadow:1px 1px 0 #000}
-.cd.on .lab .t{color:#ffe6aa}
-.cd .sticker{position:absolute;right:2%;bottom:6%;display:none;background:#ffd88a;color:#3a2410;font-size:calc(100cqw*5/480);padding:.45em .7em;box-shadow:0 0 0 2px #3a2410,3px 3px 0 2px #000;transform:rotate(-8deg);letter-spacing:.06em}
+.cd.on .lab .t{color:#dfe6f5}
+.cd .sticker{position:absolute;right:2%;bottom:6%;display:none!important;background:#ffd88a;color:#3a2410;font-size:calc(100cqw*5/480);padding:.45em .7em;box-shadow:0 0 0 2px #3a2410,3px 3px 0 2px #000;transform:rotate(-8deg);letter-spacing:.06em}
 .cd.on .sticker{display:block}
 .cdinfo{text-align:center;font-size:calc(100cqw*8/480)}#cdtitle{font-size:calc(100cqw*14/480);letter-spacing:.14em;color:#fff;text-shadow:3px 3px 0 #000}#cdstat{margin-top:.6em}
 #cds{background:rgba(3,6,16,.95) conic-gradient(#0000 25%,rgba(80,110,180,.07) 0 50%,#0000 0 75%,rgba(80,110,180,.07) 0) 0 0/6px 6px;gap:1.4cqw}
@@ -105,25 +106,26 @@ for(let i=0;i<10;i++)idbGet(i).then(b=>{if(b)setTrack(i,b,'saved file')});
 
 // ---------- CD carousel (upload songs) ----------
 const cdst=$('cdstage');const cds=[],cvs=[];const CDR=44;
-function drawCD(c,i,ang,loaded){const g=c.getContext('2d');g.clearRect(0,0,CDR,CDR);const m=CDR/2,R=CDR/2-1,B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
- const pal=loaded?['#ffe9b0','#fff6dc','#ffc864','#ffd88a','#ff9ec8','#9be0ff','#c8b4ff','#fff6dc']:['#8896b8','#c4d0ec','#6a7aa0','#aab8d8','#8a9ad0','#7fb0cc','#a698d8','#c4d0ec'];
- for(let y=0;y<CDR;y++)for(let x=0;x<CDR;x++){const dx=x+.5-m,dy=y+.5-m,r=Math.hypot(dx,dy);if(r>R)continue;
+function drawCD(c,part,loaded){const g=c.getContext('2d');g.clearRect(0,0,CDR,CDR);const m=CDR/2,R=CDR/2-1,B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+ const pal=loaded?['#f2f5fa','#ffffff','#b4bccb','#dfe4ee','#9aa3b6','#e8ecf4','#c4ccda','#ffffff']:['#8e96a6','#c2c8d4','#6e7686','#a8afbc','#7e8696','#b4bac6','#9aa2b0','#c2c8d4'];
+ for(let y=0;y<CDR;y++)for(let x=0;x<CDR;x++){const dx=x+.5-m,dy=y+.5-m,r=Math.hypot(dx,dy);if(r>R)continue;const core=r<R*.56;
+  if(part==='core'&&!core)continue;if(part==='ring'&&core)continue;
   if(r>R-1){g.fillStyle='#06091a';g.fillRect(x,y,1,1);continue}
   if(r<3.2){g.fillStyle='#03050f';g.fillRect(x,y,1,1);continue}
-  if(r<4.4){g.fillStyle='#e8f0ff';g.fillRect(x,y,1,1);continue}   // hub ring
-  if(r<R*.56){g.fillStyle=r>R*.54?'#4a5a8c':'#1c2648';g.fillRect(x,y,1,1);continue}  // label disc
-  const a=(Math.atan2(dy,dx)+6.2832+ang)%6.2832,k=a/6.2832*pal.length,i0=Math.floor(k),f=k-i0;
+  if(r<4.4){g.fillStyle='#e8f0ff';g.fillRect(x,y,1,1);continue}
+  if(core){g.fillStyle=r>R*.54?'#4a5a8c':'#1c2648';g.fillRect(x,y,1,1);continue}
+  const a=(Math.atan2(dy,dx)+6.2832)%6.2832,k=a/6.2832*pal.length,i0=Math.floor(k),f=k-i0;
   const v=(f+(1-r/R)*.15>B[y%4][x%4]*.9+.05)?(i0+1)%pal.length:i0%pal.length;g.fillStyle=pal[v];g.fillRect(x,y,1,1)}
- // pixel glint
- g.fillStyle='#fff';g.fillRect(Math.round(m-R*.62),Math.round(m-R*.62),2,2);g.fillRect(Math.round(m-R*.62)+3,Math.round(m-R*.62)-1,1,1)}
-for(let i=0;i<10;i++){const d=document.createElement('div');d.className='cd';const c=document.createElement('canvas');c.width=c.height=CDR;d.appendChild(c);
- d.insertAdjacentHTML('beforeend','<i class="lab"><span class="n">'+(i+1)+'</span><span class="t">'+TRACKS[i]+'</span></i><span class="sticker">LOADED</span>');
- d.onclick=()=>{cdIdx=i;cdUpdate()};cdst.appendChild(d);cds.push(d);cvs.push(c);drawCD(c,i,0,false)}
-let cdTick=0;setInterval(()=>{if(!cdOpen())return;cdTick++;cvs.forEach((c,i)=>{if(Math.abs(i-cdIdx)<=3)drawCD(c,i,tinfo[i]?cdTick*.55:0,!!tinfo[i])})},130);
+ if(part==='ring'){g.fillStyle='#fff';g.fillRect(Math.round(m-R*.62),Math.round(m-R*.62),2,2);g.fillRect(Math.round(m-R*.62)+3,Math.round(m-R*.62)-1,1,1)}}
+for(let i=0;i<10;i++){const d=document.createElement('div');d.className='cd';
+ const w=document.createElement('div');w.className='cv';const c=document.createElement('canvas');c.width=c.height=CDR;w.appendChild(c);d.appendChild(w);
+ const k=document.createElement('div');k.className='core';const c2=document.createElement('canvas');c2.width=c2.height=CDR;k.appendChild(c2);d.appendChild(k);
+ d.insertAdjacentHTML('beforeend','<i class="lab"><span class="n">'+(i+1)+'</span><span class="t">'+TRACKS[i]+'</span></i>');
+ d.onclick=()=>{cdIdx=i;cdUpdate()};cdst.appendChild(d);cds.push(d);cvs.push(c);drawCD(c,'ring',false);drawCD(c2,'core',false)}
 function cdUpdate(){
  cds.forEach((d,i)=>{const o=i-cdIdx,a=Math.abs(o);d.classList.toggle('on',!!tinfo[i]);
-  d.style.transform='translateX('+(o*15)+'cqw) scale('+(a===0?1.12:a===1?.82:a===2?.62:.5)+')';
-  d.style.opacity=a>3?0:1-a*.18;d.style.pointerEvents=a>3?'none':'auto';d.style.zIndex=20-a;d.style.filter=a?'brightness('+(1-a*.15)+')':'none';drawCD(cvs[i],i,tinfo[i]?cdTick*.55:0,!!tinfo[i])});
+  d.style.transform='translateX('+(o*15)+'cqw) translateZ('+(-a*7)+'cqw) rotateY('+(-Math.sign(o)*Math.min(a,2)*34)+'deg) scale('+(a===0?1.12:1)+')';
+  d.style.opacity=a>3?0:1-a*.18;d.style.pointerEvents=a>3?'none':'auto';d.style.zIndex=20-a;d.style.filter=a?'brightness('+(1-a*.15)+')':'none';const L=!!tinfo[i];if(cvs[i]._L!==L){cvs[i]._L=L;drawCD(cvs[i],'ring',L)}});
  const t=tinfo[cdIdx];$('cdtitle').textContent=(cdIdx+1)+'  '+TRACKS[cdIdx];
  $('cdstat').textContent=t?('loaded: '+t.name+(t.dur?' ('+Math.floor(t.dur/60)+':'+String(Math.round(t.dur%60)).padStart(2,'0')+')':'')+(cdIdx===0&&t.dur&&Math.abs(t.dur-DATA.dur)>3?' - length differs from On Sight, timing may be off':'')):(cdIdx>0?'no file yet - upload it now; this level is not built yet, so it will just wait here':'no file yet - upload the On Sight mp3');
  $('cdup').textContent=t?'REPLACE':'UPLOAD';$('cdrem').style.display=t?'':'none';
