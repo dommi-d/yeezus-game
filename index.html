@@ -11,6 +11,7 @@
 canvas{width:100%;height:100%;image-rendering:pixelated;display:block;background:#000}
 .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,2,10,.86);flex-direction:column;gap:10px;text-align:center;padding:2%}
 .ov.on{display:flex}
+#menu{background:rgba(5,2,10,.95)}
 h1{margin:0;font-size:clamp(20px,5vw,52px);letter-spacing:.18em;color:var(--red);text-shadow:0 0 18px #ff2a1a}
 h2{margin:0;font-size:clamp(11px,1.5vw,16px);letter-spacing:.3em;color:var(--gold);font-weight:400}
 button,label.btn{font:inherit;color:var(--ink);background:#150a1c;border:0;border-radius:0;padding:.7em 1.2em;cursor:pointer;font-size:clamp(10px,1.4vw,15px);letter-spacing:.08em;box-shadow:0 0 0 2px var(--red),inset -3px -3px 0 rgba(0,0,0,.55),inset 3px 3px 0 rgba(255,255,255,.14),4px 4px 0 2px #000;margin:2px 4px 4px 2px}
@@ -46,7 +47,6 @@ input[type=number]{font:inherit;width:6.5em;background:#150a1c;color:var(--ink);
 </style></head><body><div id="wrap"><div id="stage"><canvas id="c" width="480" height="270"></canvas><div id="ml"></div>
 <div class="ov" id="menu">
  <h2>YEEZUS &middot; CHAPTER 1</h2><h1>ON SIGHT</h1>
- <div class="row"><label class="btn" for="file">UPLOAD SONG (mp3)</label><input type="file" id="file" accept="audio/*" hidden><span id="songst">no song loaded</span><button id="alltracks">ALL 10 TRACKS</button></div>
  <div class="row">DIFFICULTY <button data-d="easy">EASY</button><button data-d="normal">NORMAL</button><button data-d="hard">HARD</button></div>
  <div class="row">MODE <button data-m="checkpoint">CHECKPOINTS</button><button data-m="full">FULL RUN</button></div>
  <div class="row">JUMP KEY <button id="kU">SPACE</button> <span class="dim">click, then press a key</span></div>
@@ -93,15 +93,15 @@ const tkey=i=>i===0?'song':'song'+i;
 async function idbPut(b,i=0){try{const d=await idb();d.transaction('s','readwrite').objectStore('s').put(b,tkey(i))}catch(e){}}
 async function idbDel(i){try{const d=await idb();d.transaction('s','readwrite').objectStore('s').delete(tkey(i))}catch(e){}}
 async function idbGet(i=0){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('s').objectStore('s').get(tkey(i));q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
-function useBlob(b,name){audio=new Audio();audio.src=URL.createObjectURL(b);audio.preload='auto';audio.onloadedmetadata=()=>{songReady=true;$('songst').textContent='loaded: '+(name||'song')+' ('+audio.duration.toFixed(0)+'s)'+(Math.abs(audio.duration-DATA.dur)>3?' - length differs from On Sight, timing may be off':'')};audio.onended=()=>{if(mode==='play')finish()};srcNode=null}
+function useBlob(b,name){audio=new Audio();audio.src=URL.createObjectURL(b);audio.preload='auto';audio.onloadedmetadata=()=>{songReady=true;SONGST.textContent='loaded: '+(name||'song')+' ('+audio.duration.toFixed(0)+'s)'+(Math.abs(audio.duration-DATA.dur)>3?' - length differs from On Sight, timing may be off':'')};audio.onended=()=>{if(mode==='play')finish()};srcNode=null}
 let srcNode=null;
 function hookAudio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(!srcNode){srcNode=actx.createMediaElementSource(audio);an=actx.createAnalyser();an.fftSize=1024;srcNode.connect(an);an.connect(actx.destination)}actx.resume&&actx.resume()}catch(e){an=null}}
 const TRACKS=['ON SIGHT','BLACK SKINHEAD','I AM A GOD','NEW SLAVES','HOLD MY LIQUOR',"I'M IN IT",'BLOOD ON THE LEAVES','GUILT TRIP','SEND IT UP','BOUND 2'];
 const tinfo=Array(10).fill(null);let cdIdx=0,pendingTrack=0;
+const SONGST={textContent:''};
 const upCount=()=>tinfo.filter(Boolean).length;
 function durOf(b){return new Promise(r=>{const a=new Audio(),u=URL.createObjectURL(b);a.preload='metadata';a.onloadedmetadata=()=>{r(a.duration);URL.revokeObjectURL(u)};a.onerror=()=>{r(null);URL.revokeObjectURL(u)};a.src=u})}
 async function setTrack(i,b,name){tinfo[i]={name:name||'saved file',dur:null};if(i===0)useBlob(b,name);cdUpdate();tinfo[i].dur=await durOf(b);cdUpdate()}
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;idbPut(f,0);setTrack(0,f,f.name)};
 for(let i=0;i<10;i++)idbGet(i).then(b=>{if(b)setTrack(i,b,'saved file')});
 
 // ---------- CD carousel (upload songs) ----------
@@ -135,8 +135,7 @@ const cdOpen=()=>$('cds').classList.contains('on');
 $('cdprev').onclick=()=>{cdIdx=(cdIdx+9)%10;cdUpdate()};$('cdnext').onclick=()=>{cdIdx=(cdIdx+1)%10;cdUpdate()};
 $('cdclose').onclick=()=>$('cds').classList.remove('on');
 $('cdfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=cdIdx;idbPut(f,i);setTrack(i,f,f.name)};
-$('cdrem').onclick=()=>{const i=cdIdx;idbDel(i);tinfo[i]=null;if(i===0){songReady=false;try{audio.pause()}catch(e){}audio=new Audio();srcNode=null;$('songst').textContent='no song loaded'}cdUpdate()};
-$('alltracks').onclick=openCDs;
+$('cdrem').onclick=()=>{const i=cdIdx;idbDel(i);tinfo[i]=null;if(i===0){songReady=false;try{audio.pause()}catch(e){}audio=new Audio();srcNode=null;SONGST.textContent='no song loaded'}cdUpdate()};
 addEventListener('keydown',e=>{if(!cdOpen())return;if(e.code==='ArrowLeft'){cdIdx=(cdIdx+9)%10;cdUpdate();e.preventDefault()}else if(e.code==='ArrowRight'){cdIdx=(cdIdx+1)%10;cdUpdate();e.preventDefault()}else if(e.code==='Escape')$('cds').classList.remove('on')});
 cdUpdate();
 // ---------- level generation ----------
@@ -182,7 +181,7 @@ const COL_ALL=['#ff3a2a','#ffaa3c','#fff4c8','#6ee6ff','#ff5cd6','#be9eff','#ff7
 const passedCount=()=>{let c=0;for(const g of gates)if(g.ok)c++;return c};
 const nColors=()=>Math.min(16,2+Math.floor(passedCount()/9));
 function start(){
- if(!songReady){$('songst').textContent='upload the On Sight mp3 first';return}
+ if(!songReady){$('menu').classList.remove('on');cdIdx=0;$('cds').classList.add('on');cdUpdate();return}
  build();hookAudio();audio.currentTime=0;T=0;py=0;pvy=0;camY=0;hist=[];score=0;deaths=0;flash=0;inv=0;dead=0;parts=[];pops=[];msgs=[];bolt=null;held=false;pressed=false;sf=0;
  nextDrop=0;mode='play';['menu','pause','res'].forEach(i=>$(i).classList.remove('on'));
  audio.play().catch(()=>{});lastNow=performance.now()}
